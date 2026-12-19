@@ -1,0 +1,3 @@
+'use strict';
+const form=document.querySelector('form');
+if(form)form.addEventListener('submit',e=>{e.preventDefault();const out=document.querySelector('output');try{const v=Array.from(form.querySelectorAll('input')).map(x=>x.value.trim()===''?NaN:Number(x.value));if(form.dataset.tool==='cost'){const r=Tools.cost(...v);out.textContent=`Total: ${r.total.toFixed(2)} | Material: ${r.material.toFixed(2)} | Electricity: ${r.energy.toFixed(2)}`;}else{const r=Tools.fit(v.slice(0,3),v.slice(3));out.textContent=r.length?`Fits in ${r.length} axis-aligned orientation(s).`:'Does not fit in any of the six axis-aligned orientations.';}}catch(err){out.textContent=err.message;}});

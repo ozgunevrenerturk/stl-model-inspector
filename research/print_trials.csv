@@ -1,0 +1,1 @@
+trial_id,model_sha256,support_sha256,profile,printer,material,nozzle_mm,layer_mm,slicer_version,orientation,gap_mm,radius_mm,actual_mass_g,print_seconds,removal_seconds,success,surface_damage,notes

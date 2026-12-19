@@ -1,0 +1,702 @@
+[
+  {
+    "name": "closed-0.25",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 0.0026041666666666665,
+      "surface_area": 0.1478765877365274
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 0.0026041666666666665,
+      "surface_area": 0.1478765877365274
+    },
+    "passed": true,
+    "seconds": 0.0032840119999946182,
+    "python_traced_peak_bytes": 24409
+  },
+  {
+    "name": "open-0.25",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0018990210000993102,
+    "python_traced_peak_bytes": 13196
+  },
+  {
+    "name": "duplicate-0.25",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0017884639999010687,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-0.25",
+    "expected": {
+      "signed_volume_candidate": -0.0026041666666666665
+    },
+    "actual": {
+      "signed_volume_candidate": -0.0026041666666666665
+    },
+    "passed": true,
+    "seconds": 0.0024897619998682785,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-0.25",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 0.005208333333333333
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 0.005208333333333333
+    },
+    "passed": true,
+    "seconds": 0.002753579999989597,
+    "python_traced_peak_bytes": 24049
+  },
+  {
+    "name": "closed-0.5",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 0.020833333333333332,
+      "surface_area": 0.5915063509461096
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 0.020833333333333332,
+      "surface_area": 0.5915063509461096
+    },
+    "passed": true,
+    "seconds": 0.002253117000009297,
+    "python_traced_peak_bytes": 19067
+  },
+  {
+    "name": "open-0.5",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0017256809999253164,
+    "python_traced_peak_bytes": 13247
+  },
+  {
+    "name": "duplicate-0.5",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0016813490001368336,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-0.5",
+    "expected": {
+      "signed_volume_candidate": -0.020833333333333332
+    },
+    "actual": {
+      "signed_volume_candidate": -0.020833333333333332
+    },
+    "passed": true,
+    "seconds": 0.0022552499999619613,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-0.5",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 0.041666666666666664
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 0.041666666666666664
+    },
+    "passed": true,
+    "seconds": 0.0024514730000646523,
+    "python_traced_peak_bytes": 22209
+  },
+  {
+    "name": "closed-1",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 0.16666666666666666,
+      "surface_area": 2.3660254037844384
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 0.16666666666666666,
+      "surface_area": 2.3660254037844384
+    },
+    "passed": true,
+    "seconds": 0.0021047059999546036,
+    "python_traced_peak_bytes": 19067
+  },
+  {
+    "name": "open-1",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0017924260000654613,
+    "python_traced_peak_bytes": 13247
+  },
+  {
+    "name": "duplicate-1",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0016327979999459785,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-1",
+    "expected": {
+      "signed_volume_candidate": -0.16666666666666666
+    },
+    "actual": {
+      "signed_volume_candidate": -0.16666666666666666
+    },
+    "passed": true,
+    "seconds": 0.003391824999880555,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-1",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 0.3333333333333333
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 0.3333333333333333
+    },
+    "passed": true,
+    "seconds": 0.0030009059998974408,
+    "python_traced_peak_bytes": 22209
+  },
+  {
+    "name": "closed-2",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 1.3333333333333333,
+      "surface_area": 9.464101615137753
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 1.3333333333333333,
+      "surface_area": 9.464101615137753
+    },
+    "passed": true,
+    "seconds": 0.00250380700003916,
+    "python_traced_peak_bytes": 19067
+  },
+  {
+    "name": "open-2",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0017278120001265052,
+    "python_traced_peak_bytes": 13247
+  },
+  {
+    "name": "duplicate-2",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0017062580000128946,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-2",
+    "expected": {
+      "signed_volume_candidate": -1.3333333333333333
+    },
+    "actual": {
+      "signed_volume_candidate": -1.3333333333333333
+    },
+    "passed": true,
+    "seconds": 0.0020903610000004846,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-2",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 2.6666666666666665
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 2.6666666666666665
+    },
+    "passed": true,
+    "seconds": 0.0029636570000093343,
+    "python_traced_peak_bytes": 22209
+  },
+  {
+    "name": "closed-4",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 10.666666666666666,
+      "surface_area": 37.856406460551014
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 10.666666666666666,
+      "surface_area": 37.856406460551014
+    },
+    "passed": true,
+    "seconds": 0.0042758310000863275,
+    "python_traced_peak_bytes": 19067
+  },
+  {
+    "name": "open-4",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0035239599999385973,
+    "python_traced_peak_bytes": 13247
+  },
+  {
+    "name": "duplicate-4",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0031917829999201786,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-4",
+    "expected": {
+      "signed_volume_candidate": -10.666666666666666
+    },
+    "actual": {
+      "signed_volume_candidate": -10.666666666666666
+    },
+    "passed": true,
+    "seconds": 0.003271710000035455,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-4",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 21.333333333333332
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 21.333333333333332
+    },
+    "passed": true,
+    "seconds": 0.0031500710001637344,
+    "python_traced_peak_bytes": 22209
+  },
+  {
+    "name": "closed-8",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 85.33333333333333,
+      "surface_area": 151.42562584220406
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 85.33333333333333,
+      "surface_area": 151.42562584220406
+    },
+    "passed": true,
+    "seconds": 0.0024405480000950774,
+    "python_traced_peak_bytes": 19067
+  },
+  {
+    "name": "open-8",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.00190768500010563,
+    "python_traced_peak_bytes": 13247
+  },
+  {
+    "name": "duplicate-8",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0017071519998808071,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-8",
+    "expected": {
+      "signed_volume_candidate": -85.33333333333333
+    },
+    "actual": {
+      "signed_volume_candidate": -85.33333333333333
+    },
+    "passed": true,
+    "seconds": 0.0021784890000162704,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-8",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 170.66666666666666
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 170.66666666666666
+    },
+    "passed": true,
+    "seconds": 0.002564224000025206,
+    "python_traced_peak_bytes": 22209
+  },
+  {
+    "name": "closed-16",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 682.6666666666666,
+      "surface_area": 605.7025033688162
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 682.6666666666666,
+      "surface_area": 605.7025033688162
+    },
+    "passed": true,
+    "seconds": 0.003823272999852634,
+    "python_traced_peak_bytes": 19067
+  },
+  {
+    "name": "open-16",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.002080448000015167,
+    "python_traced_peak_bytes": 13247
+  },
+  {
+    "name": "duplicate-16",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0019298919999073405,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-16",
+    "expected": {
+      "signed_volume_candidate": -682.6666666666666
+    },
+    "actual": {
+      "signed_volume_candidate": -682.6666666666666
+    },
+    "passed": true,
+    "seconds": 0.0030054889998609724,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-16",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 1365.3333333333333
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 1365.3333333333333
+    },
+    "passed": true,
+    "seconds": 0.003206205999958911,
+    "python_traced_peak_bytes": 22209
+  },
+  {
+    "name": "closed-32",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 5461.333333333333,
+      "surface_area": 2422.810013475265
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 5461.333333333333,
+      "surface_area": 2422.810013475265
+    },
+    "passed": true,
+    "seconds": 0.0026588739999624522,
+    "python_traced_peak_bytes": 19067
+  },
+  {
+    "name": "open-32",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0020745230001466552,
+    "python_traced_peak_bytes": 13247
+  },
+  {
+    "name": "duplicate-32",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0016208720001031907,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-32",
+    "expected": {
+      "signed_volume_candidate": -5461.333333333333
+    },
+    "actual": {
+      "signed_volume_candidate": -5461.333333333333
+    },
+    "passed": true,
+    "seconds": 0.002077718000009554,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-32",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 10922.666666666666
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 10922.666666666666
+    },
+    "passed": true,
+    "seconds": 0.0025711420000789076,
+    "python_traced_peak_bytes": 22209
+  },
+  {
+    "name": "closed-64",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 43690.666666666664,
+      "surface_area": 9691.24005390106
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 43690.666666666664,
+      "surface_area": 9691.24005390106
+    },
+    "passed": true,
+    "seconds": 0.0024519759999748203,
+    "python_traced_peak_bytes": 19067
+  },
+  {
+    "name": "open-64",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0023811989999558136,
+    "python_traced_peak_bytes": 13247
+  },
+  {
+    "name": "duplicate-64",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.002556327999855057,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-64",
+    "expected": {
+      "signed_volume_candidate": -43690.666666666664
+    },
+    "actual": {
+      "signed_volume_candidate": -43690.666666666664
+    },
+    "passed": true,
+    "seconds": 0.0024329450000095676,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-64",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 87381.33333333333
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 87381.33333333333
+    },
+    "passed": true,
+    "seconds": 0.00272805800000242,
+    "python_traced_peak_bytes": 22209
+  },
+  {
+    "name": "closed-128",
+    "expected": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 349525.3333333333,
+      "surface_area": 38764.96021560424
+    },
+    "actual": {
+      "closed_consistent_edges": true,
+      "signed_volume_candidate": 349525.3333333333,
+      "surface_area": 38764.96021560424
+    },
+    "passed": true,
+    "seconds": 0.0021647020000727935,
+    "python_traced_peak_bytes": 19016
+  },
+  {
+    "name": "open-128",
+    "expected": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "boundary_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.0018157079998672998,
+    "python_traced_peak_bytes": 13247
+  },
+  {
+    "name": "duplicate-128",
+    "expected": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "actual": {
+      "non_manifold_edges": 3,
+      "closed_consistent_edges": false
+    },
+    "passed": true,
+    "seconds": 0.001986120000083247,
+    "python_traced_peak_bytes": 13971
+  },
+  {
+    "name": "reversed-128",
+    "expected": {
+      "signed_volume_candidate": -349525.3333333333
+    },
+    "actual": {
+      "signed_volume_candidate": -349525.3333333333
+    },
+    "passed": true,
+    "seconds": 0.002765414000123201,
+    "python_traced_peak_bytes": 18707
+  },
+  {
+    "name": "disconnected-128",
+    "expected": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 699050.6666666666
+    },
+    "actual": {
+      "edge_connected_components": 2,
+      "signed_volume_candidate": 699050.6666666666
+    },
+    "passed": true,
+    "seconds": 0.003481614000065747,
+    "python_traced_peak_bytes": 22209
+  }
+]

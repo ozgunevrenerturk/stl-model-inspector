@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+license = "MIT"
+name = "stl-model-inspector"
+version = "0.34.0"
+description = "Local STL mesh inspection, conservative repair candidates, and bounded print-preparation diagnostics"
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["stl", "mesh", "3d-printing", "geometry", "inspection"]
+authors = [{name = "Ozgun Evren Erturk"}]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+desktop = ["vtk>=9.4,<10", "Pillow>=10", "shapely>=2.1,<3", "fonttools>=4.50,<5"]
+dev = ["pytest>=7", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://ozgunevrenerturk.com/"
+
+[project.scripts]
+stl-inspect = "stl_model_inspector.cli:main"
+stl-inspector-gui = "stl_model_inspector.gui:main"
+stl-community = "stl_model_inspector.community_library:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+exclude = ["docs/DEVELOPMENT_HISTORY.md"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

@@ -1,0 +1,73 @@
+Python 3.13.5
+NumPy 2.3.5 VTK 9.6.2
+test_unchecked (test_06.ReportTest.test_unchecked) ... ok
+test_100_cases (test_07.Advanced.test_100_cases) ... ok
+test_compare (test_07.Advanced.test_compare) ... ok
+test_duplicates_skip (test_07.Advanced.test_duplicates_skip) ... ok
+test_open_link (test_07.Advanced.test_open_link) ... ok
+test_orientation (test_07.Advanced.test_orientation) ... ok
+test_vertex_touch (test_07.Advanced.test_vertex_touch) ... ok
+test_coplanar (test_08.Geometry.test_coplanar) ... ok
+test_cross (test_08.Geometry.test_cross) ... ok
+test_distance (test_08.Geometry.test_distance) ... ok
+test_section (test_08.Geometry.test_section) ... ok
+test_separate (test_08.Geometry.test_separate) ... ok
+test_closed_section (test_09.NewGeometry.test_closed_section) ... ok
+test_open_section (test_09.NewGeometry.test_open_section) ... ok
+test_surface_distance (test_09.NewGeometry.test_surface_distance) ... ok
+test_no_hit (test_09a.Acceleration.test_no_hit) ... ok
+test_parallel (test_09a.Acceleration.test_parallel) ... ok
+test_contained (test_09b.Coplanar.test_contained) ... ok
+test_disjoint (test_09b.Coplanar.test_disjoint) ... ok
+test_edge (test_09b.Coplanar.test_edge) ... ok
+test_reversed (test_09b.Coplanar.test_reversed) ... ok
+test_separate (test_09b.Coplanar.test_separate) ... ok
+test_vertical (test_09b.Coplanar.test_vertical) ... ok
+test_distance_stats (test_09c.NewTests.test_distance_stats) ... ok
+test_large_sparse (test_09c.NewTests.test_large_sparse) ... ok
+test_report_summary (test_09c.NewTests.test_report_summary) ... ok
+test_budget (test_09d.FocusTests.test_budget) ... ok
+test_empty (test_09d.FocusTests.test_empty) ... ok
+test_import (test_09d.FocusTests.test_import) ... ok
+test_offcentre_thin_patch (test_09d.FocusTests.test_offcentre_thin_patch) ... ok
+test_budget_reservation (test_09e.ThicknessTests.test_budget_reservation) ... ok
+test_invalid (test_09e.ThicknessTests.test_invalid) ... ok
+test_permutation (test_09e.ThicknessTests.test_permutation) ... ok
+test_threshold (test_09e.ThicknessTests.test_threshold) ... ok
+test_wrong_orientation (test_09e.ThicknessTests.test_wrong_orientation) ... ok
+test_budget (test_09f.Geometry09f.test_budget) ... ok
+test_cross (test_09f.Geometry09f.test_cross) ... ok
+test_distance (test_09f.Geometry09f.test_distance) ... ok
+test_invalid_tolerance (test_09f.Geometry09f.test_invalid_tolerance) ... ok
+test_nested (test_09f.Geometry09f.test_nested) ... ok
+test_touch (test_09f.Geometry09f.test_touch) ... ok
+test_invalid_options (test_09g.Regression09g.test_invalid_options) ... ok
+test_original_face_ids (test_09g.Regression09g.test_original_face_ids) ... ok
+test_plane_separation (test_09g.Regression09g.test_plane_separation) ... ok
+test_binary (test_core.Tests.test_binary) ... ok
+test_closed (test_core.Tests.test_closed) ... ok
+test_compare (test_core.Tests.test_compare) ... ok
+test_components (test_core.Tests.test_components) ... ok
+test_degenerate (test_core.Tests.test_degenerate) ... ok
+test_duplicate (test_core.Tests.test_duplicate) ... ok
+test_invalid (test_core.Tests.test_invalid) ... ok
+test_malformed (test_core.Tests.test_malformed) ... ok
+test_no_mutation (test_core.Tests.test_no_mutation) ... ok
+test_nonmanifold (test_core.Tests.test_nonmanifold) ... ok
+test_open (test_core.Tests.test_open) ... ok
+test_reversed (test_core.Tests.test_reversed) ... ok
+test_tolerance (test_core.Tests.test_tolerance) ... ok
+test_translation (test_core.Tests.test_translation) ... ok
+test_winding (test_core.Tests.test_winding) ... ok
+test_batch (test_desktop.Desktop.test_batch) ... ok
+test_compare (test_desktop.Desktop.test_compare) ... ok
+test_exports (test_desktop.Desktop.test_exports) ... ok
+test_projection (test_desktop.Desktop.test_projection) ... ok
+test_reported_count (test_large.Large.test_reported_count) ... ok
+test_full_mesh_and_camera (test_viewer.Rendering.test_full_mesh_and_camera) ... 2026-12-19 14:34:39.785 (   2.206s) [    7F27FC9F6780]vtkXOpenGLRenderWindow.:1460  WARN| bad X server connection. DISPLAY=:0
+ok
+
+----------------------------------------------------------------------
+Ran 65 tests in 2.816s
+
+OK

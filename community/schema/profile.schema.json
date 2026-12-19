@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "STL Model Inspector community support profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "author", "parameters"],
+  "properties": {
+    "schema": {"const": 1},
+    "name": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "^(?=.*\\S)(?!.*(?:https?://|www\\.))[^<>\\u0000-\\u001f\\u007f-\\u009f]+$"},
+    "author": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "^(?=.*\\S)(?!.*(?:https?://|www\\.))[^<>\\u0000-\\u001f\\u007f-\\u009f]+$", "description": "Self-asserted display name; authenticated contributor identity must be checked by CI."},
+    "description": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "^(?=.*\\S)(?!.*(?:https?://|www\\.))[^<>\\u0000-\\u001f\\u007f-\\u009f]+$"},
+    "license": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9.+()_-]+$"},
+    "tags": {"type": "array", "maxItems": 12, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 32, "pattern": "^(?=.*\\S)(?!.*(?:https?://|www\\.))[^<>\\u0000-\\u001f\\u007f-\\u009f]+$"}},
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["height", "radius", "wall", "sides", "twist", "taper", "levels"],
+      "properties": {
+        "height": {"type": "number", "exclusiveMinimum": 0},
+        "radius": {"type": "number", "exclusiveMinimum": 0},
+        "wall": {"type": "number", "exclusiveMinimum": 0},
+        "sides": {"type": "integer", "minimum": 3, "maximum": 64},
+        "twist": {"type": "number", "minimum": -360, "maximum": 360},
+        "taper": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "levels": {"type": "integer", "minimum": 2, "maximum": 128}
+      }
+    }
+  }
+}

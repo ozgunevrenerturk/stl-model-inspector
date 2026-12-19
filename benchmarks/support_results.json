@@ -1,0 +1,98 @@
+[
+  {
+    "style": "normal",
+    "triangles": 64,
+    "volume": 30.61467458920718,
+    "closed": true,
+    "seconds": 0.002271255000096062,
+    "volume_reduction": 0.0
+  },
+  {
+    "style": "snap",
+    "triangles": 128,
+    "volume": 26.369439712837117,
+    "closed": true,
+    "seconds": 0.0022135859999252716,
+    "volume_reduction": 0.13866666666666672
+  },
+  {
+    "style": "honeycomb",
+    "triangles": 48,
+    "volume": 18.121581574189374,
+    "closed": true,
+    "seconds": 0.0013180379999084835,
+    "volume_reduction": 0.40807531625445037
+  },
+  {
+    "style": "cathedral",
+    "triangles": 160,
+    "volume": 13.717670316559007,
+    "closed": true,
+    "seconds": 0.0031107539998629363,
+    "volume_reduction": 0.551925
+  },
+  {
+    "style": "tree",
+    "triangles": 128,
+    "volume": 12.110655022913875,
+    "closed": true,
+    "seconds": 0.002516520000199307,
+    "volume_reduction": 0.6044166666666666
+  },
+  {
+    "style": "accordion",
+    "triangles": 2176,
+    "volume": 8.377958788660601,
+    "closed": true,
+    "seconds": 0.07810183799983861,
+    "volume_reduction": 0.7263417331368878
+  },
+  {
+    "style": "origami",
+    "triangles": 544,
+    "volume": 8.089301576774103,
+    "closed": true,
+    "seconds": 0.007825600000160193,
+    "volume_reduction": 0.735770453701772
+  },
+  {
+    "style": "ribcage",
+    "triangles": 2176,
+    "volume": 9.202020308856742,
+    "closed": true,
+    "seconds": 0.031157645000121192,
+    "volume_reduction": 0.6994245265601876
+  },
+  {
+    "style": "gyroid",
+    "triangles": 4224,
+    "volume": 8.87070228966293,
+    "closed": true,
+    "seconds": 0.06357490100003815,
+    "volume_reduction": 0.7102467228970585
+  },
+  {
+    "style": "hybrid",
+    "triangles": 2176,
+    "volume": 8.83511792840954,
+    "closed": true,
+    "seconds": 0.025942226000097435,
+    "volume_reduction": 0.7114090531106201
+  },
+  {
+    "style": "spiral",
+    "triangles": 1560,
+    "volume": 9.369482297535447,
+    "closed": true,
+    "seconds": 0.04360836699993342,
+    "volume_reduction": 0.693954535749384
+  },
+  {
+    "style": "diamond",
+    "triangles": 272,
+    "volume": 6.768423803058443,
+    "closed": true,
+    "seconds": 0.007612411999843971,
+    "volume_reduction": 0.778915703208403
+  }
+]

@@ -1,0 +1,52 @@
+test_invalid (test_convert29.ConvertTests.test_invalid) ... ok
+test_merge (test_convert29.ConvertTests.test_merge) ... ok
+test_roundtrip (test_convert29.ConvertTests.test_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.048s
+
+OK
+test_export (test_split26.SplitTests.test_export) ... ok
+test_fit (test_split26.SplitTests.test_fit) ... ok
+test_invalid (test_split26.SplitTests.test_invalid) ... ok
+test_plane (test_split26.SplitTests.test_plane) ... ok
+test_scale (test_split26.SplitTests.test_scale) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.083s
+
+OK
+test_export (test_create27.CreateTests.test_export) ... ok
+test_flat_volume (test_create27.CreateTests.test_flat_volume) ... ok
+test_image (test_create27.CreateTests.test_image) ... ok
+test_invalid (test_create27.CreateTests.test_invalid) ... ok
+test_shade (test_create27.CreateTests.test_shade) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.125s
+
+OK
+test_cutter (test_create28.Create28.test_cutter) ... ok
+test_export (test_create28.Create28.test_export) ... ok
+test_hole (test_create28.Create28.test_hole) ... ok
+test_rectangle (test_create28.Create28.test_rectangle) ... ok
+test_svg (test_create28.Create28.test_svg) ... ok
+test_text (test_create28.Create28.test_text) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.194s
+
+OK
+test_ascii_keywords_are_case_insensitive (test_stl_formats.STLFormatCompatibility.test_ascii_keywords_are_case_insensitive) ... ok
+test_binary_header_may_begin_with_solid (test_stl_formats.STLFormatCompatibility.test_binary_header_may_begin_with_solid) ... ok
+test_binary_trailing_metadata_is_ignored (test_stl_formats.STLFormatCompatibility.test_binary_trailing_metadata_is_ignored) ... ok
+test_each_ascii_solid_must_be_closed (test_stl_formats.STLFormatCompatibility.test_each_ascii_solid_must_be_closed) ... ok
+test_malformed_ascii_has_line_number (test_stl_formats.STLFormatCompatibility.test_malformed_ascii_has_line_number) ... ok
+test_multiple_ascii_solids (test_stl_formats.STLFormatCompatibility.test_multiple_ascii_solids) ... ok
+test_truncated_binary_has_clear_error (test_stl_formats.STLFormatCompatibility.test_truncated_binary_has_clear_error) ... ok
+test_truncated_binary_header_may_begin_with_solid (test_stl_formats.STLFormatCompatibility.test_truncated_binary_header_may_begin_with_solid) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.006s
+
+OK

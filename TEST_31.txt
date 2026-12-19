@@ -1,0 +1,1 @@
+Local Linux verification: Node arithmetic 8 assertions passed; Python desktop tests 4/4; release30 tests 3/3; Tk/Xvfb construction of main window and library; Python compileall and bash syntax. No full regression, browser interaction, macOS/Windows or physical printing verification.

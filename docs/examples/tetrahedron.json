@@ -1,0 +1,47 @@
+[
+  {
+    "file": "datasets/tetrahedron.stl",
+    "triangle_count": 4,
+    "units": "unspecified STL units",
+    "tolerance": 1e-05,
+    "bounds_min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bounds_max": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "surface_area": 2.3660254037844384,
+    "edge_connected_components": 1,
+    "closed_consistent_edges": true,
+    "signed_volume_candidate": 0.16666666666666666,
+    "issues": {
+      "invalid_faces": [],
+      "degenerate_faces": [],
+      "duplicate_faces": [],
+      "boundary_faces": [],
+      "non_manifold_faces": [],
+      "winding_conflict_faces": [],
+      "non_manifold_vertex_faces": []
+    },
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "winding_conflict_edges": 0,
+    "not_checked": [
+      "self_intersections",
+      "wall_thickness",
+      "physical_printability"
+    ],
+    "non_manifold_vertices": 0,
+    "component_signed_orientation": [
+      {
+        "faces": 4,
+        "signed_volume": 0.16666666666666666,
+        "status": "positive"
+      }
+    ]
+  }
+]

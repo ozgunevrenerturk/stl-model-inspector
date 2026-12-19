@@ -1,0 +1,1 @@
+Open index.html directly. No server, uploads, external scripts or dependencies. Run `node web/test.js` for arithmetic tests. Static pages can be hosted after publication clearance; no site is deployed by this package. Currency is user-selected implicitly: all prices must use the same currency. Build-volume check does not account for brims, supports or arbitrary rotations.

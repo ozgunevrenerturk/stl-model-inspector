@@ -1,0 +1,38 @@
+test_budget (test_33.LatticeTests.test_budget) ... ok
+test_styles (test_33.LatticeTests.test_styles) ... ok
+test_arc (test_33.PathTests.test_arc) ... ok
+test_hole (test_33.PathTests.test_hole) ... ok
+test_cycle (test_33.SceneTests.test_cycle) ... ok
+test_nested_instances (test_33.SceneTests.test_nested_instances) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.110s
+
+OK
+test_invalid (test_convert29.ConvertTests.test_invalid) ... ok
+test_merge (test_convert29.ConvertTests.test_merge) ... ok
+test_roundtrip (test_convert29.ConvertTests.test_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.020s
+
+OK
+test_cutter (test_create28.Create28.test_cutter) ... ok
+test_export (test_create28.Create28.test_export) ... ok
+test_hole (test_create28.Create28.test_hole) ... ok
+test_rectangle (test_create28.Create28.test_rectangle) ... ok
+test_svg (test_create28.Create28.test_svg) ... ok
+test_text (test_create28.Create28.test_text) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.178s
+
+OK
+test_3mf (test_release30.Release30.test_3mf) ... ok
+test_hollow (test_release30.Release30.test_hollow) ... ok
+test_multiaxis (test_release30.Release30.test_multiaxis) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.146s
+
+OK

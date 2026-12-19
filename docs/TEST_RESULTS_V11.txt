@@ -1,0 +1,6 @@
+................................................................s
+----------------------------------------------------------------------
+Ran 65 tests in 2.628s
+
+OK (skipped=1)
+Linux Xvfb: GUI constructed and tetrahedron summary populated; macOS and VTK rendering not verified.

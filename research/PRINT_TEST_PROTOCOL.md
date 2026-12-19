@@ -1,0 +1,2 @@
+# Physical print test protocol
+Export model and support separately with identical coordinates. Record units, printer, material, nozzle, layer height, slicer version, orientation, support profile, gap and radius. Inspect sliced layers before printing. Compare against slicer-generated supports on the same model. Record actual material mass, print time, failures, removal time and surface damage. Repeat at least three times per configuration. Retain failed prints. Geometric volume is not actual filament use. No physical results are supplied.
