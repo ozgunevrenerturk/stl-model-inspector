@@ -1,6 +1,6 @@
 # STL Model Inspector
 
-Version 0.38.1 · Developer: Ozgun Evren Erturk
+Version 0.38.2 · Developer: Ozgun Evren Erturk
 
 **Broken STL in, print-ready 3MF out.** One click repairs the mesh, finds the best side to print on, adds supports and saves a file your slicer can open. It runs on your own device: no account, no upload.
 

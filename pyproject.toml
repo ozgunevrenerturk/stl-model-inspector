@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stl-model-inspector"
-version = "0.38.1"
+version = "0.38.2"
 license = "MIT"
 license-files = ["LICENSE"]
 description = "Turn a broken STL into a repaired, oriented and supported 3MF, locally"

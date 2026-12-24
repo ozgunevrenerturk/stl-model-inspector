@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.2
+
+- Run support cancellation regression with the existing unittest runner, without pytest.
+- Align support advice regression with experimental support guidance and realistic coverage.
+- Update CI checkout and Python setup actions.
+
 ## 0.38.1
 
 - Model-base grid, visual legend, additional desktop views.

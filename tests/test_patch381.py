@@ -1,9 +1,14 @@
-import numpy as np
-import pytest
+import unittest
 from threading import Event
+
+import numpy as np
+
 from stl_model_inspector.printprep import supports
 
-def test_cancel_before_planning():
-    stop=Event(); stop.set()
-    with pytest.raises(RuntimeError, match='cancelled'):
-        supports(np.zeros((1,3,3)),cancel_event=stop)
+
+class SupportCancellation(unittest.TestCase):
+    def test_cancel_before_planning(self):
+        stop = Event()
+        stop.set()
+        with self.assertRaisesRegex(RuntimeError, 'cancelled'):
+            supports(np.zeros((1, 3, 3)), cancel_event=stop)

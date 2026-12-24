@@ -53,9 +53,22 @@ class Attention(unittest.TestCase):
     def test_advice_follows_the_support_state(self):
         r = make_ready(load_stl(DATA / 'bracket.stl'), add_supports=False)[2]
         self.assertEqual((r['support_state'], r['attention']), ('left-to-slicer', []))
-        for state, wanted, banned in (('partial', 'Keep slicer supports on', 'supports off'), ('missing', 'Turn on supports', 'supports off'), ('enough', 'supports off', 'CHECK')):
-            text = '\n'.join(describe({**r, 'support_state': state, 'support_reach': .4}))
-            self.assertIn(wanted, text); self.assertNotIn(banned, text)
+        # Reach and count must agree with the state produced by make_ready.
+        for state, reach, count, wanted in (
+            ('partial', .4, 2, 'Keep slicer supports on'),
+            ('missing', 0., 0, 'Turn on supports'),
+            ('enough', .95, 12, 'Review layer preview'),
+        ):
+            with self.subTest(state=state):
+                text = '\n'.join(describe({**r, 'support_state': state,
+                                           'support_reach': reach, 'supports': count,
+                                           'support_style': 'normal' if count else None}))
+                self.assertIn(wanted, text)
+                self.assertNotIn('supports off', text)
+                if state == 'enough':
+                    self.assertIn('95%', text)
+                    self.assertIn('experimental', text)
+                    self.assertNotIn('CHECK', text)
 
     @unittest.skipIf(vtk is None, 'VTK required')
     def test_failed_supports_are_not_a_success(self):
