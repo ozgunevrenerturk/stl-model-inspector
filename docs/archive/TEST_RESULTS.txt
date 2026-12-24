@@ -1,0 +1,91 @@
+STL Model Inspector 0.25.0 — local validation record
+====================================================
+
+Environment
+-----------
+- OS: Linux container
+- Python: 3.13.5
+- NumPy: 2.3.5
+- VTK: 9.6.2
+- tkinter: available in full test run
+- pytest: available
+- ruff: not installed; lint run not performed
+- Network: not used for validation
+
+Full local unittest suite
+-------------------------
+Command:
+  PYTHONPATH=src python -m unittest discover -s tests -v
+
+Result:
+  Ran 145 tests in 30.205 seconds
+  OK (skipped=4)
+  141 passed; 4 skipped; 0 failed
+
+Pytest suite
+------------
+Command:
+  PYTHONPATH=src python -m pytest -q
+
+Result:
+  141 passed, 4 skipped, 112 subtests passed in 31.19 seconds
+
+Core-only simulation
+--------------------
+The test runner was executed with imports of `vtk`, `vtkmodules` and `tkinter`
+blocked using an import hook.
+
+Result:
+  Ran 145 tests in 12.200 seconds
+  OK (skipped=51)
+  94 passed; 51 optional-dependency / display tests skipped; 0 failed
+
+Compilation and package build
+-----------------------------
+- `python -m compileall -q src tests`: passed.
+- `python -m pip wheel . --no-deps --no-build-isolation`: passed.
+- Wheel: `stl_model_inspector-0.25.0-py3-none-any.whl`
+- Wheel size: 63,985 bytes.
+- Wheel SHA-256: `3de31467e4848527b8aa530f575808643cfdbaf7df68a61f0894b5ffbf747827`
+
+CLI and community catalogue
+---------------------------
+- `PYTHONPATH=src python -m stl_model_inspector.cli datasets/tetrahedron.stl`: passed; reported 4 triangles and closed consistent edges.
+- `PYTHONPATH=src python -m stl_model_inspector.community_library community`: passed; validated the bundled example profile (768 generated profile triangles; physical validation not checked).
+
+Analytic benchmark
+------------------
+Command:
+  PYTHONPATH=src python benchmarks/run.py
+
+Result:
+  50/50 synthetic analytic cases passed.
+  These are small deterministic geometric fixtures, not real-world model or physical print tests.
+
+Synthetic support diagnostic
+-----------------------------
+Fixture and parameters:
+- VTK sphere source, radius 20, theta resolution 32, phi resolution 24
+- Triangles: 1,408
+- API defaults: candidate budget 8,192; coverage sample budget 16,384;
+  max support columns 64; angled-route attempt budget 64
+
+One local run produced:
+- Support meshes: 20
+- Angled carrier paths: 13
+- Coverage estimate: 5.5235% (923/16,384 vertical-ray hits)
+- Final VTK collision/containment status: `no-solid-overlap-detected`
+- Elapsed time: approximately 9.11 seconds in this container
+
+This synthetic result is not directly comparable to the earlier centroid-only
+coverage percentage because the sampling method changed. It is not proof of full
+coverage, exact non-intersection, mechanical stability or print success.
+
+External verification not performed
+------------------------------------
+- Hosted GitHub Actions matrix
+- macOS and Windows clean install and GUI/render verification
+- Rights-cleared 50-model dataset and million-face stress tests
+- Physical print and material/strength/removal measurements
+- License and source/asset publication-rights approval
+- Ruff linting (ruff was not installed in this environment)

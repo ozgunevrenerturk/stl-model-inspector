@@ -2,6 +2,7 @@
 import zipfile, xml.etree.ElementTree as ET, tempfile, os
 from pathlib import Path
 import numpy as np
+from ._files import publish_new
 from .core import MAX_BYTES, MAX_FACES
 NS='http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
 Q=lambda x:f'{{{NS}}}{x}'
@@ -63,5 +64,5 @@ def write(path,t):
             z.writestr('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
             z.writestr('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model"/></Relationships>')
             z.writestr('3D/3dmodel.model',ET.tostring(root,encoding='utf-8',xml_declaration=True))
-        os.link(tmp,p)
+        publish_new(tmp,p)
     finally: os.unlink(tmp)

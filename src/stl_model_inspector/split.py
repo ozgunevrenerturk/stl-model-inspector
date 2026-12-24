@@ -77,7 +77,7 @@ def export_parts(folder, parts):
     try:
         for i,q in enumerate(parts,1): export_stl(stage/f'part-{i:03d}.stl',q)
         if target.exists(): raise FileExistsError(str(target))
-        stage.rename(target)
+        stage.chmod(0o755); stage.rename(target)
     finally:
         if stage.exists(): shutil.rmtree(stage)
     return target

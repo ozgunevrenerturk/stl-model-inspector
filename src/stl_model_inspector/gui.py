@@ -13,7 +13,7 @@ from time import perf_counter
 from threading import Event
 from queue import SimpleQueue, Empty
 from .viewer import prepare_mesh, load_render_modules
-from .core import load_stl, inspect, compare
+from .core import load_stl, inspect
 from .advanced import triangle_set_comparison, sampled_surface_distance
 from .reporting import export_reports, report_lines
 
@@ -43,6 +43,11 @@ class SoftButton(tk.Canvas):
         self.create_polygon(r,1,w-r,1,w-1,1,w-1,r,w-1,h-r,w-1,h-1,w-r,h-1,r,h-1,1,h-1,1,h-r,1,r,1,1,smooth=True,fill=fill,outline=edge)
         self.create_text(w/2,h/2,text=self.label,font=('TkDefaultFont',8),fill='#94a3b8' if self.disabled else 'white' if self.primary else '#243140')
 
+class BusyBar(ttk.Progressbar):
+    """Empty while idle; an indeterminate bar otherwise shows a stuck block."""
+    def start_busy(self):
+        self.configure(mode='indeterminate');self.start(12)
+
 class App:
     def __init__(self, root):
         self.root=root; root.title('STL Model Inspector '+__version__); root.geometry('1280x800'); root.minsize(760,480)
@@ -59,21 +64,22 @@ class App:
         style.configure('TScrollbar',width=7,arrowsize=7,background='#cbd5e1',troughcolor='#f2f6f9',bordercolor='#f2f6f9'); style.configure('TScale',sliderlength=12,background='#dbe5f0',troughcolor='#e2e8f0'); style.configure('TProgressbar',thickness=4,background='#2863c7',troughcolor='#e2e8f0'); style.configure('TNotebook',borderwidth=0); style.configure('TNotebook.Tab',padding=(8,3))
         header=tk.Frame(root,bg='#ffffff'); header.pack(fill='x')
         tk.Label(header,text='STL Model Inspector '+__version__,bg='#ffffff',fg='#243140',font=('TkDefaultFont',11,'bold')).pack(side='left',padx=10,pady=5)
-        tk.Label(header,text='LOCAL / SOURCE SAFE',bg='#ffffff',fg='#64748b',font=('TkDefaultFont',8)).pack(side='right',padx=16)
+        tk.Label(header,text='Ozgun Evren Erturk | LOCAL / SOURCE SAFE',bg='#ffffff',fg='#64748b',font=('TkDefaultFont',8)).pack(side='right',padx=16)
         bar=ttk.Frame(root,padding=(10,4)); bar.pack(fill='x'); self.buttons=[]
         second=ttk.Frame(root,padding=(10,0,10,4)); second.pack(fill='x')
-        for label,fn in [('Open STL',self.open),('Batch',self.batch),('Compare',self.compare),('Export report',self.export),('Repair STL',self.repair_selected),('Optimize',self.optimize_selected),('Split',self.split_selected),('Create',self.create_selected),('Convert',self.convert_selected),('Support Designer',self.support_designer),('Undo',self.undo_candidate),('Redo',self.redo_candidate)]:
-            b=SoftButton(bar if label in ('Open STL','Batch','Compare','Export report','Repair STL','Optimize') else second,label,fn,primary=label=='Open STL'); b.pack(side='left',padx=(0,6)); self.buttons.append(b)
+        for label,fn in [('Open STL',self.open),('Print ready',self.ready_selected),('Batch',self.batch),('Compare',self.compare),('Export report',self.export),('Repair STL',self.repair_selected),('Optimize',self.optimize_selected),('Split',self.split_selected),('Create',self.create_selected),('Convert',self.convert_selected),('Support Designer',self.support_designer),('Undo',self.undo_candidate),('Redo',self.redo_candidate)]:
+            b=SoftButton(bar if label in ('Open STL','Print ready','Batch','Compare','Export report','Repair STL','Optimize') else second,label,fn,primary=label in ('Open STL','Print ready')); b.pack(side='left',padx=(0,6)); self.buttons.append(b)
         self.cancel_button=SoftButton(bar,'Cancel',self.cancel_event.set,state='disabled'); self.cancel_button.pack(side='right')
         pane=ttk.Panedwindow(root,orient='horizontal'); pane.pack(fill='both',expand=True,padx=16,pady=(0,8))
         left=ttk.Frame(pane,padding=8); pane.add(left,weight=4)
         side=ttk.Frame(pane,padding=10,style='Panel.TFrame',width=260); pane.add(side,weight=1)
         viewbar=ttk.Frame(left); viewbar.pack(fill='x',pady=(0,6))
-        self.direction=ttk.Combobox(viewbar,values=['Iso','Top','Front','Side'],state='readonly',width=5); self.direction.set('Iso'); self.direction.pack(side='right'); self.direction.bind('<<ComboboxSelected>>',lambda e:self.reset())
+        self.direction=ttk.Combobox(viewbar,values=['Iso','Top','Front','Side','Back','Left','Bottom'],state='readonly',width=5); self.direction.set('Iso'); self.direction.pack(side='right'); self.direction.bind('<<ComboboxSelected>>',lambda e:self.reset())
         self.wire=tk.BooleanVar(); ttk.Checkbutton(viewbar,text='Wireframe',variable=self.wire,command=self.draw).pack(side='right',padx=5)
         for label,fn in reversed([('Fit',self.reset),('Zoom +',lambda:self.scale(1.25)),('Zoom −',lambda:self.scale(.8))]):
             SoftButton(viewbar,label,fn,width=48).pack(side='right',padx=2)
         self.face_label=ttk.Label(viewbar,text='Model preview'); self.face_label.pack(side='left')
+        ttk.Label(left,text='Gray: model  •  Blue: supports  •  Red: issues  •  Grid: model base (not printer size)').pack(anchor='w')
         self.canvas=tk.Canvas(left,bg='#edf4f8',highlightthickness=0); self.canvas.pack(fill='both',expand=True)
         self.section=tk.BooleanVar(); self.section_axis=tk.StringVar(value='Z'); self.section_pos=tk.DoubleVar(value=50)
         controls=ttk.Frame(left); controls.pack(fill='x',pady=(6,0)); ttk.Checkbutton(controls,text='Section',variable=self.section,command=self.draw).pack(side='left')
@@ -90,7 +96,7 @@ class App:
         self.history=[]; self.redo_history=[]; self.last_request=None; self.threshold=tk.StringVar(); self.detailed=tk.BooleanVar(); ttk.Checkbutton(advanced,text='Detailed analysis',variable=self.detailed).pack(anchor='w'); ttk.Label(advanced,text='Thin threshold (STL units)').pack(anchor='w'); ttk.Entry(advanced,textvariable=self.threshold,width=10).pack(anchor='w',pady=(0,6))
         SoftButton(advanced,'Reanalyze current files',self.reanalyze).pack(anchor='w',pady=(0,6))
         self.info=tk.Text(advanced,wrap='word',width=28,height=10,relief='flat',padx=5,pady=5,font=('TkDefaultFont',8)); scroll=ttk.Scrollbar(advanced,command=self.info.yview); scroll.pack(side='right',fill='y'); self.info.configure(yscrollcommand=scroll.set); self.info.pack(fill='both',expand=True); self.info.tag_configure('heading',font=('TkDefaultFont',8,'bold'),spacing1=8); self.info.tag_configure('unknown',foreground='#b45309'); self.info.configure(state='disabled')
-        self.status=tk.StringVar(value='Open an STL file • Local processing • No uploads'); ttk.Label(root,textvariable=self.status,padding=(16,3)).pack(fill='x'); self.progress=ttk.Progressbar(root,mode='indeterminate'); self.progress.pack(fill='x',padx=16,pady=(0,6))
+        self.status=tk.StringVar(value='Open an STL file • Local processing • No uploads'); ttk.Label(root,textvariable=self.status,padding=(16,3)).pack(fill='x'); self.progress=BusyBar(root,mode='determinate'); self.progress.pack(fill='x',padx=16,pady=(0,6))
         root.after_idle(lambda: pane.sashpos(0,max(400,pane.winfo_width()-280)))
         self.canvas.bind('<ButtonPress-2>',self.press); self.canvas.bind('<B2-Motion>',self.pan); self.canvas.bind('<ButtonPress-3>',self.press); self.canvas.bind('<B3-Motion>',self.pan); self.canvas.bind('<Shift-B1-Motion>',self.pan); self.canvas.bind('<Configure>',lambda _:self.draw()); self.canvas.bind('<ButtonPress-1>',self.press); self.canvas.bind('<B1-Motion>',self.move); self.canvas.bind('<MouseWheel>',lambda e:self.scale(1.12 if e.delta>0 else 1/1.12)); self.canvas.bind('<Button-4>',lambda e:self.scale(1.12)); self.canvas.bind('<Button-5>',lambda e:self.scale(1/1.12))
         root.protocol('WM_DELETE_WINDOW',self.close); root.bind('<Command-o>',lambda e:self.open() if not self.future and not self.preview_future and not getattr(self,'support_panel',None) else None); root.bind('<Control-o>',lambda e:self.open() if not self.future and not self.preview_future and not getattr(self,'support_panel',None) else None)
@@ -151,7 +157,7 @@ class App:
         self.last_request=(tuple(paths),comparison)
         self.cancel_event.clear(); self.summary.configure(text='Analyzing…'); self.face_label.configure(text='Model preview'); self.cards.configure(state='normal'); self.cards.delete('1.0','end'); self.cards.configure(state='disabled'); self.info.configure(state='normal'); self.info.delete('1.0','end'); self.info.configure(state='disabled'); self.status.set('Reading…'); self.reports=[]; self.mesh=None; self.draw(); self.list.configure(values=[],state='disabled'); self.list.set('')
         for b in self.buttons:b.configure(state='disabled')
-        self.cancel_button.configure(state='normal'); self.progress.start(12)
+        self.cancel_button.configure(state='normal'); self.progress.start_busy()
         self.future=self.pool.submit(self.work,paths,comparison,self.detailed.get(),threshold); self.root.after(80,self.poll)
     def poll(self):
         try:
@@ -164,7 +170,7 @@ class App:
             self.status.set(('Cancelled • ' if self.cancel_event.is_set() else '')+f'{sum("error" not in r for r in self.reports)}/{len(self.reports)} analyzed • Not manufacturing certification')
         except Exception as e:messagebox.showerror('Analysis failed',str(e))
         finally:
-            self.future=None; self.progress.stop(); self.cancel_button.configure(state='disabled'); self.list.configure(state='readonly')
+            self.future=None; self.idle_progress(); self.cancel_button.configure(state='disabled'); self.list.configure(state='readonly')
             for b in self.buttons:b.configure(state='normal')
     def select(self,event=None):
         i=self.list.current()
@@ -271,17 +277,26 @@ class App:
         from .create_gui import open_create
         open_create(self)
 
+    def needs_model(self,action):
+        """Explain why a button did nothing instead of ignoring the click."""
+        i=self.list.current()
+        if i>=0 and 'error' not in self.reports[i]:return False
+        messagebox.showinfo(action,'This file could not be read. Open another STL first.' if i>=0 else 'Open an STL file first.')
+        return True
+    def idle_progress(self):
+        self.progress.stop();self.progress.configure(mode='determinate',value=0)
+
     def split_selected(self):
         if self.future or self.preview_future or getattr(self,"support_panel",None): return
         i=self.list.current()
-        if i<0 or "error" in self.reports[i]: return
+        if self.needs_model('Split'): return
         from .split_gui import open_split
         open_split(self,self.reports[i]["file"])
 
     def optimize_selected(self):
         if self.future or self.preview_future:return
         i=self.list.current()
-        if i<0 or 'error' in self.reports[i]:return
+        if self.needs_model('Optimize'):return
         source=self.reports[i]['file']
         open_operations(self, source)
 
@@ -294,7 +309,7 @@ class App:
         dest=filedialog.asksaveasfilename(defaultextension='.stl',initialfile=Path(source).stem+'-'+mode+'.stl',filetypes=[('STL','*.stl')])
         if not dest:return
         if Path(dest).exists():messagebox.showerror('Optimize','Choose a new file');return
-        self.status.set('Preparing candidate…');self.progress.start(12)
+        self.status.set('Preparing candidate…');self.progress.start_busy()
         for b in self.buttons:b.configure(state='disabled')
         self.list.configure(state='disabled')
         self.preview_future=self.pool.submit(self.optimize_file,source,dest,mode,options)
@@ -308,15 +323,65 @@ class App:
         if mode in ('orient','supports'): t,r={'orient':orient,'supports':supports}[mode](original,**options)
         else: t,r=transform(original,mode,**options)
         r['exported']=export_stl(dest,t);return r
+    def ready_selected(self):
+        if self.future or self.preview_future or getattr(self,'support_panel',None) is not None:return
+        if self.needs_model('Print ready'):return
+        from .ready import PRINTERS
+        source=self.reports[self.list.current()]['file']
+        box=tk.Toplevel(self.root);box.title('Print ready');box.transient(self.root);box.configure(bg='#ffffff',padx=18,pady=14)
+        tk.Label(box,text='Repair, orient and support this model in one step.\nYou get one 3MF file to open in your slicer.',justify='left',bg='#ffffff').pack(anchor='w',pady=(0,10))
+        printer=ttk.Combobox(box,state='readonly',width=40,values=[f"{k} ({' × '.join(f'{v:g}' for v in s)} mm)" for k,s in PRINTERS.items()]);printer.current(0);printer.pack(anchor='w')
+        units=ttk.Combobox(box,state='readonly',width=40,values=['File units: millimetres','File units: centimetres','File units: inches','File units: metres']);units.current(0);units.pack(anchor='w',pady=(6,0))
+        from .support_styles import GALLERY
+        design=ttk.Combobox(box,state='readonly',width=40,values=['Support design: '+v for v in GALLERY.values()]);design.current(0);design.pack(anchor='w',pady=(6,0))
+        wants=tk.BooleanVar(box,True);turn=tk.BooleanVar(box,True)
+        tk.Checkbutton(box,text='Add supports (experimental)',variable=wants,bg='#ffffff',highlightthickness=0).pack(anchor='w',pady=(8,0))
+        tk.Checkbutton(box,text='Find the best side down',variable=turn,bg='#ffffff',highlightthickness=0).pack(anchor='w')
+        def go():
+            bed=list(PRINTERS.values())[printer.current()];options=dict(add_supports=wants.get(),turn=turn.get(),units=('mm','cm','in','m')[units.current()],style=list(GALLERY)[design.current()]);box.destroy();self.run_ready(source,bed,options)
+        row=tk.Frame(box,bg='#ffffff');row.pack(anchor='e',pady=(12,0))
+        ttk.Button(row,text='Cancel',command=box.destroy).pack(side='left',padx=6);ttk.Button(row,text='Save 3MF',command=go).pack(side='left')
+        self.ready_box=box
+    def run_ready(self,source,bed,options):
+        dest=filedialog.asksaveasfilename(defaultextension='.3mf',initialfile=Path(source).stem+'-ready.3mf',filetypes=[('3MF','*.3mf'),('STL','*.stl')])
+        if not dest:return
+        if Path(dest).exists():messagebox.showerror('Print ready','Choose a new file; existing files are never overwritten.');return
+        self.status.set('Preparing the model for printing…');self.progress.start_busy()
+        for b in self.buttons:b.configure(state='disabled')
+        self.list.configure(state='disabled')
+        self.preview_future=self.pool.submit(self.ready_file,source,dest,bed,options);self.root.after(80,lambda:self.poll_ready(dest))
+    @staticmethod
+    def ready_file(source,dest,bed,options):
+        from .ready import make_ready,write_ready
+        model,columns,report=make_ready(load_stl(source),bed,**options);write_ready(dest,model,columns,bed)
+        return report,prepare_mesh(model,np.zeros(len(model),bool)),columns
+    def poll_ready(self,dest):
+        if not self.preview_future.done():self.root.after(80,lambda:self.poll_ready(dest));return
+        from .ready import describe,find_slicer,open_in_slicer
+        result=None
+        try:result=self.preview_future.result()
+        except Exception as e:logging.getLogger('stl').exception('Print preparation failed');messagebox.showerror('Print ready',str(e));self.status.set('No file was made • Original unchanged')
+        finally:
+            self.preview_future=None;self.idle_progress();self.list.configure(state='readonly')
+            for b in self.buttons:b.configure(state='normal')
+        if result is None:return
+        report,prepared,columns=result;self.apply_preview(prepared)
+        if columns is not None:self.viewer.set_supports(columns);self.draw()
+        self.status.set(f'Saved {Path(dest).name}');text='\n'.join(describe(report))
+        text=text.replace(', or use --no-supports','')
+        if find_slicer() and report['fits']:
+            if messagebox.askyesno('Print ready',text+'\n\nOpen it in your slicer now?'):open_in_slicer(dest)
+        else:messagebox.showinfo('Print ready',text)
+
     def repair_selected(self):
         if self.future or self.preview_future:return
         i=self.list.current()
-        if i<0 or 'error' in self.reports[i]:return
+        if self.needs_model('Repair'):return
         source=self.reports[i]['file']
         dest=filedialog.asksaveasfilename(defaultextension='.stl',initialfile=Path(source).stem+'-repaired.stl',filetypes=[('STL','*.stl')])
         if not dest:return
         if Path(dest).exists():messagebox.showerror('Repair','Choose a new file; existing files are never overwritten.');return
-        self.status.set('Repairing candidate…'); self.progress.start(12)
+        self.status.set('Repairing candidate…'); self.progress.start_busy()
         for b in self.buttons:b.configure(state='disabled')
         self.list.configure(state='disabled')
         self.preview_future=self.pool.submit(self.repair_file,source,dest)
@@ -343,15 +408,15 @@ class App:
             success=True
         except Exception as e:logging.getLogger('stl').exception('Mesh operation failed');messagebox.showerror('Operation failed',str(e));success=False
         finally:
-            self.preview_future=None; self.progress.stop(); self.list.configure(state='readonly')
+            self.preview_future=None; self.idle_progress(); self.list.configure(state='readonly')
             for b in self.buttons:b.configure(state='normal')
         if success:
             i=self.list.current()
             if i>=0:self.history.append((self.reports[i]['file'],dest));self.redo_history.clear()
             self.start([dest])
-        else:self.status.set('Repair failed')
+        else:self.status.set('Operation failed • Original unchanged')
     def export(self):
-        if not self.reports:return
+        if not self.reports:messagebox.showinfo('Export report','Open an STL file first.');return
         p=filedialog.asksaveasfilename(defaultextension='.json',filetypes=[('JSON','*.json'),('CSV','*.csv'),('HTML','*.html')]);
         if p:
             try:export_reports(p,self.reports)

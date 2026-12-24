@@ -1,1 +1,54 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Free 3D printing tools | STL Model Inspector</title><meta name="description" content="Local calculators for 3D printing. No account or uploads."><link rel="stylesheet" href="style.css"><script defer src="tools.js"></script><script defer src="ui.js"></script></head><body><main><h1>Free 3D printing tools</h1><p>Local calculators for 3D printing. No account or uploads.</p><nav><a href="index.html">All tools</a> · <a href="3d-printing-cost-calculator.html">Cost calculator</a> · <a href="3d-print-build-volume.html">Build volume checker</a></nav></main><footer>STL Model Inspector · Ozgun Evren Erturk · <a href="https://ozgunevrenerturk.com/">Developer website</a></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STL Model Inspector: broken STL in, print-ready 3MF out</title>
+<meta name="description" content="Drop a broken STL and get a repaired, oriented and supported 3MF for your slicer. Runs in your browser; the file is never uploaded.">
+<link rel="stylesheet" href="inspector.css">
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="3D view">
+    <canvas id="view" tabindex="0" aria-label="Model. Drag to turn, scroll to zoom, arrow keys also turn."></canvas>
+    <div id="open"><button id="pick">Open an STL</button><span id="hint">or drop one anywhere. It stays on this device.</span></div>
+    <input id="file" type="file" accept=".stl,model/stl" hidden>
+    <div id="tools"><span>Gray: model · Blue: supports · Red: issues · Grid: base</span>
+      <label class="tool"><input type="checkbox" id="over"><span>Overhangs past <output id="angleOut">45</output>°</span><input type="range" id="angle" min="20" max="80" value="45" aria-label="Overhang angle"></label>
+      <label class="tool"><input type="checkbox" id="cut"><span>Cut open</span><input type="range" id="cutAt" min="1" max="99" value="50" aria-label="Cut height"></label>
+      <button id="fit">Reset view</button>
+    </div>
+    <p id="nogl" hidden>This browser cannot show 3D graphics. The check results still work.</p>
+  </section>
+  <aside aria-live="polite">
+    <header><h1>STL Model Inspector</h1></header>
+    <p id="name"></p>
+    <h2 id="verdict"></h2>
+    <p id="explain"></p>
+    <section id="make">
+      <details><summary>Support design (Advanced)</summary><fieldset id="styles"><legend>Support design</legend></fieldset></details>
+      <button id="stop" hidden>Cancel preparation</button><button id="go">Make it print-ready</button>
+      <div id="setup">
+        <label>Printer <select id="printer"></select></label>
+        <label>File units <select id="units"><option value="1">Millimetres</option><option value="10">Centimetres</option><option value="25.4">Inches</option><option value="1000">Metres</option></select></label>
+        <label class="check"><input type="checkbox" id="wantSupport" checked> Add supports</label>
+        <label class="check"><input type="checkbox" id="wantTurn" checked> Find the best side down</label>
+      </div>
+      <div id="done" hidden>
+        <ol id="steps"></ol>
+        <div class="row"><button id="save3mf">Save 3MF</button><button id="saveStl">Save STL</button><button id="flip" aria-pressed="false">Show original</button></div>
+        <p class="fine" id="note"></p>
+      </div>
+    </section>
+    <ul id="problems"></ul>
+    <dl id="facts"></dl>
+    <p class="fine">STL files carry no units, so check the size. Not checked here: wall thickness and whether a print succeeds.</p>
+    <nav><a href="3d-printing-cost-calculator.html">Print cost</a><a href="3d-print-build-volume.html">Does it fit my printer?</a><a href="https://ozgunevrenerturk.com/">Ozgun Evren Erturk</a></nav>
+  </aside>
+</main>
+<script src="engine.js"></script>
+<script src="prep.js"></script>
+<script src="sample.js"></script>
+<script src="inspector.js"></script>
+</body>
+</html>

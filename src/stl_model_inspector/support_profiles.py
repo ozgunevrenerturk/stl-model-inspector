@@ -148,3 +148,33 @@ def profile_mesh_between(base, tip, radius, style="normal"):
     if report["signed_volume_candidate"] is not None and report["signed_volume_candidate"] < 0:
         result = result[:, ::-1].copy()
     return result
+
+
+def pin_column(x, y, bottom, top, radius, contact, *, pointed_base=False, foot=None):
+    """Round column with a narrow contact cone; optionally cone-ended at the base.
+
+    A full-width flat top cannot get within ``gap`` of a sloped or curved
+    surface without cutting into it. Tapering to ``contact`` radius can.
+    """
+    height = top - bottom
+    if not np.isfinite([x, y, bottom, top, radius, contact]).all() or height <= 0 or not 0 < contact <= radius:
+        raise ValueError('Invalid pin column dimensions')
+    cone = min(2.0 * radius, height * (0.4 if pointed_base else 0.7))
+    # Short columns get slimmer so the cone keeps its 2:1 slope or steeper.
+    body = min(radius, contact + cone / 2)
+    levels = [(bottom, contact), (bottom + cone, body)] if pointed_base else [(bottom, body)]
+    if foot and not pointed_base and height > 1.5:  # wider first layers for grip
+        levels = [(bottom, foot), (bottom + min(.6, .15 * height), foot), (bottom + min(1.6, .28 * height), body)]
+    levels += [(top - cone, body), (top, contact)]
+    n = 16
+    a = np.arange(n) * 2 * np.pi / n
+    rings = [np.column_stack((x + r * np.cos(a), y + r * np.sin(a), np.full(n, z))) for z, r in levels]
+    faces = []
+    for low, high in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            faces.extend([[low[i], low[j], high[j]], [low[i], high[j], high[i]]])
+    for i in range(n):
+        j = (i + 1) % n
+        faces.extend([[[x, y, bottom], rings[0][j], rings[0][i]], [[x, y, top], rings[-1][i], rings[-1][j]]])
+    return np.asarray(faces, dtype=float)

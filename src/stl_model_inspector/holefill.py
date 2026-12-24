@@ -31,3 +31,37 @@ def triangulate_loop(vertices, ids, tolerance):
         else: return None
     if sign*cross(*xy[active])<=eps: return None
     result.append([ids[i] for i in active]); return result
+
+
+def triangulate_curved(vertices, ids, taken):
+    """Close a non-planar rim with the smallest total area.
+
+    ``taken`` holds edges that already exist; reusing one inside the patch would
+    create a non-manifold edge. Returns None when no such patch exists.
+    """
+    p = vertices[ids]
+    n = len(ids)
+    cost = np.full((n, n), np.inf)
+    pick = np.zeros((n, n), dtype=int)
+    cost[np.arange(n - 1), np.arange(1, n)] = 0
+    for gap in range(2, n):
+        for i in range(n - gap):
+            j = i + gap
+            if gap < n - 1 and tuple(sorted((int(ids[i]), int(ids[j])))) in taken:
+                continue
+            k = np.arange(i + 1, j)
+            area = np.linalg.norm(np.cross(p[k] - p[i], p[j] - p[i]), axis=1)
+            total = np.where(area > 1e-12, cost[i, k] + cost[k, j] + area, np.inf)
+            best = int(np.argmin(total))
+            cost[i, j], pick[i, j] = total[best], k[best]
+    if not np.isfinite(cost[0, n - 1]):
+        return None
+    out, work = [], [(0, n - 1)]
+    while work:
+        i, j = work.pop()
+        if j - i < 2:
+            continue
+        k = int(pick[i, j])
+        out.append([ids[i], ids[k], ids[j]])
+        work += [(i, k), (k, j)]
+    return out

@@ -1,10 +1,82 @@
-# 0.25.1 — release candidate
+# Changelog
+
+## 0.38.1
+
+- Model-base grid, visual legend, additional desktop views.
+- Support preview cancellation at safe checkpoints and visible close control.
+- Browser download uses standard browser APIs; explicit support preparation.
+
+## 0.38.0
+
+Fixed
+- Support designs were silently replaced by plain pins on most real parts. The chosen design is now the one you get.
+- Tree, cathedral and gyroid networks failed on curved and hollow parts.
+- A false "containment" error when the feet of neighbouring supports touched.
+
+Added
+- A picture gallery of twelve support designs in the desktop Support Designer and in the browser, and `stl-ready --style`.
+- Trees with real branches and cathedral supports with pointed arches.
+- "Save model + supports (3MF)" in the Support Designer.
+
+Changed
+- Support bodies are solid. The old hollow walls were about 0.2 mm, thinner than a normal nozzle can print.
+- `gyroid-tpms` and `adaptive-network` now give gyroid columns and trees.
+
+## 0.37.0
+
+Fixed
+- Print ready said "switch slicer supports off" however little the supports reached. It now does so only from 90% of the overhang.
+- `stl-ready` returned success when supports were needed but none fitted. It now returns 1.
+- Surfaces that cut through each other passed unnoticed. They are now reported, or listed as not checked.
+- Overhangs hidden inside overlapping solids asked for supports, gave false warnings and could take over a minute.
+
+Added
+- File units (mm, cm, inch, m) and a warning for unlikely sizes, in the browser, desktop app and `stl-ready --units`.
+- Tests that the Python and browser engines reach the same decisions.
+- `docs/PRODUCT_RULES.md`, a first print trial, and print preparation tests on Windows and macOS in CI.
+
+Known differences
+- The Python version refuses some very large meshes with collapsed triangles that the browser version accepts.
+
+## 0.36.0
+
+Added
+- **Print ready:** repair, orientation, supports, printer fit check and one 3MF in a single step. Available in the browser, as `stl-ready`, and as a button in the desktop app, which can open the result in an installed slicer.
+- Repair can close curved holes in this mode. Eight randomly damaged test parts are all closed within 1% of the original volume.
+- Support columns with a wide foot, and a `spacing` option.
+- Brim advice for parts that barely touch the bed.
+- MIT license metadata in the package.
+
+Notes
+- Model and supports are saved as one object. PrusaSlicer opened a two-part 3MF as separate objects.
+- Units are treated as millimetres in this mode.
+
+## 0.35.0
+
+Fixed
+- Text STLs whose name contains non-ASCII letters (such as "Parça") no longer fail with a false triangle count.
+- Repair now fills holes that touch each other at a vertex; previously all of them were skipped.
+- Support generation works on curved, sloped and dense models. New tapered columns, and columns that stand on the model for overhangs inside holes.
+- Overlapping solids no longer get support columns inside the material.
+- Pins and magnet pockets move to the widest solid spot when the middle of the cut is hollow.
+- Saving works on drives without hard links, such as exFAT USB sticks. OBJ and PLY export no longer deletes a file that is still open, which Windows refuses.
+- Buttons that need a model now say so instead of doing nothing. The support panel no longer draws text over the last field.
+- Core-only test runs skip tests that need Pillow and Shapely.
+
+Added
+- Browser inspector in `web/`, tested against the Python engine, and a workflow to publish it with GitHub Pages.
+- `stl-inspect --summary` and `--report`, and a readable HTML report.
+- Example part in `datasets/`, whole and broken.
+
+Changed
+- Detailed intersection analysis is much faster with identical results (42,372 triangles: 78 s to 3 s in our test).
+- Shorter README; long-form limits moved to `docs/LIMITATIONS.md`, old test logs to `docs/archive/`.
+
+## 0.25.1 — release candidate
 
 - Correct launcher environment name and check VTK rendering import.
 - Allow community profile edits preserving original attribution and profile deletions.
 - Clarify release limitations.
-
-# Changelog
 
 ## 0.25.0 — geometric integrity and support diagnostics
 

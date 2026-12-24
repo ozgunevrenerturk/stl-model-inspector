@@ -12,6 +12,17 @@ def ray_hits(origin, direction, triangles, eps):
     return d,good & (u>=-1e-9)&(v>=-1e-9)&(u+v<=1+1e-9)
 
 
+def _paired_ray_hits(origins, directions, triangles, eps):
+    """Row-wise ray_hits: ray n against triangle n only."""
+    a=triangles[:,0]; e=triangles[:,1]-a; f=triangles[:,2]-a
+    h=np.cross(directions,f); det=np.einsum('ij,ij->i',e,h)
+    good=np.abs(det)>eps*eps
+    inv=np.divide(1.,det,out=np.zeros_like(det),where=good)
+    s=origins-a; u=np.einsum('ij,ij->i',s,h)*inv
+    q=np.cross(s,e); v=np.einsum('ij,ij->i',q,directions)*inv; d=np.einsum('ij,ij->i',f,q)*inv
+    return d,good&(u>=-1e-9)&(v>=-1e-9)&(u+v<=1+1e-9)
+
+
 def section_segments(triangles, axis, position, tolerance=1e-5):
     """Transverse segments only; coplanar faces and ambiguous touches counted separately."""
     if axis not in (0,1,2) or not np.isfinite(position) or not np.isfinite(tolerance) or tolerance<=0: raise ValueError('Invalid section')
@@ -75,31 +86,62 @@ def intersection_candidates(t, ids, eps, budget=200000):
     except ImportError:
         locator=None
     normals=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); norm=np.linalg.norm(normals,axis=1); normals=np.divide(normals,norm[:,None],out=np.zeros_like(normals),where=norm[:,None]>0)
+
+    def narrow(first, second):
+        """Vectorised rejection; only plausible pairs reach the scalar tests."""
+        nonlocal unresolved
+        a,b=t[first],t[second]
+        da=np.einsum('nij,nj->ni',b-a[:,:1],normals[first]); db=np.einsum('nij,nj->ni',a-b[:,:1],normals[second])
+        keep=~((da.min(axis=1)>eps)|(da.max(axis=1)<-eps)|(db.min(axis=1)>eps)|(db.max(axis=1)<-eps))
+        first,second,a,b,da,db=first[keep],second[keep],a[keep],b[keep],da[keep],db[keep]
+        coplanar=(abs(da).max(axis=1)<=eps)&(abs(db).max(axis=1)<=eps)
+        if coplanar.any():
+            # In-plane separating axis: neighbours that only share an edge or a
+            # corner cannot overlap by a positive area.
+            x,y=a[coplanar],b[coplanar]; n=normals[first[coplanar]]
+            separated=np.zeros(len(x),dtype=bool)
+            for tri in (x,y):
+                axes=np.cross(n[:,None,:],np.roll(tri,-1,axis=1)-tri)
+                px=np.einsum('nij,nkj->nki',x,axes); py=np.einsum('nij,nkj->nki',y,axes)
+                slack=1e-9*np.maximum(abs(px).max(axis=2),abs(py).max(axis=2))
+                separated |= ((px.max(axis=2)<=py.min(axis=2)+slack)|(py.max(axis=2)<=px.min(axis=2)+slack)).any(axis=1)
+            for k in np.flatnonzero(coplanar)[~separated]:
+                if coplanar_overlap(a[k],b[k],eps): pairs.append([int(ids[first[k]]),int(ids[second[k]])]); coplanar[k]=False; first[k]=-1
+        alive=first>=0
+        first,second,a,b=first[alive],second[alive],a[alive],b[alive]
+        shared=(np.linalg.norm(a[:,:,None]-b[:,None],axis=3)<=eps).any(axis=(1,2)) if len(a) else np.zeros(0,bool)
+        unresolved+=int(shared.sum())
+        free=np.flatnonzero(~shared)
+        if not len(free): return
+        hit=np.zeros(len(free),dtype=bool)
+        for x,y in ((a[free],b[free]),(b[free],a[free])):
+            for m,n in ((0,1),(1,2),(2,0)):
+                edge=x[:,n]-x[:,m]; length=np.linalg.norm(edge,axis=1); usable=length>eps
+                direction=np.divide(edge,length[:,None],out=np.zeros_like(edge),where=usable[:,None])
+                d,ok=_paired_ray_hits(x[:,m],direction,y,eps)
+                hit |= usable&ok&(d>eps)&(d<length-eps)
+        pairs.extend([int(ids[first[k]]),int(ids[second[k]])] for k in free[hit])
+        unresolved+=int((~hit).sum())
+
+    pending=[]; waiting=0; complete=True
+    def flush():
+        nonlocal pending,waiting
+        if pending: narrow(np.concatenate([np.full(len(js),i) for i,js in pending]),np.concatenate([js for _,js in pending]))
+        pending=[]; waiting=0
     for k,i in enumerate(order):
         if locator is not None:
-            found=vtkIdList(); bounds=np.column_stack((lo[i]-eps,hi[i]+eps)).ravel(); locator.FindCellsWithinBounds(bounds,found)
+            found=vtkIdList(); bounds=(lo[i,0]-eps,hi[i,0]+eps,lo[i,1]-eps,hi[i,1]+eps,lo[i,2]-eps,hi[i,2]+eps); locator.FindCellsWithinBounds(bounds,found)
             js=np.array([found.GetId(q) for q in range(found.GetNumberOfIds())],dtype=int); js=js[js>i]
         else:
             end=np.searchsorted(sorted_x,hi[i,axis]+eps,side="right"); js=order[k+1:end]
         js=js[np.all((lo[js]<=hi[i]+eps)&(hi[js]>=lo[i]-eps),axis=1)]
-        for j in js:
-            if checked>=budget: return pairs,checked,unresolved,False
-            checked+=1; a,b=t[i],t[j]
-            da=(b-a[0])@normals[i]; db=(a-b[0])@normals[j]
-            if da.min()>eps or da.max()<-eps or db.min()>eps or db.max()<-eps: continue
-            if coplanar_overlap(a,b,eps): pairs.append([int(ids[i]),int(ids[j])]); continue
-            if np.any(np.linalg.norm(a[:,None]-b[None,:],axis=2)<=eps): unresolved+=1; continue
-            hit=False
-            for x,y in ((a,b),(b,a)):
-                for m,n in ((0,1),(1,2),(2,0)):
-                    edge=x[n]-x[m]; length=np.linalg.norm(edge)
-                    if length<=eps: continue
-                    d,ok=ray_hits(x[m],edge/length,y[None],eps)
-                    if ok[0] and eps<d[0]<length-eps: hit=True; break
-                if hit: break
-            if hit: pairs.append([int(ids[i]),int(ids[j])])
-            else: unresolved+=1
-    return sorted([sorted(pair) for pair in pairs]),checked,unresolved,True
+        if checked+len(js)>budget: js=js[:budget-checked]; complete=False
+        checked+=len(js)
+        if len(js): pending.append((int(i),js)); waiting+=len(js)
+        if waiting>=50000: flush()
+        if not complete: break
+    flush()
+    return sorted([sorted(pair) for pair in pairs]),checked,unresolved,complete
 
 
 def sampled_thickness(t, eps, samples=128):

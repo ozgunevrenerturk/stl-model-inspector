@@ -11,7 +11,7 @@ class NewGeometry(unittest.TestCase):
  def test_open_section(self):
   r=section_contours(self.t[:1],2,.5); self.assertIsNone(r['contour_perimeter'])
  def test_surface_distance(self):
-  try: import vtkmodules
+  try: import vtkmodules  # noqa: F401
   except ImportError: self.skipTest('optional VTK unavailable')
   a=np.array([[[0,0,0],[2,0,0],[0,2,0]]],float); b=np.array([[[0,0,0],[1,1,0],[0,2,0]],[[0,0,0],[2,0,0],[1,1,0]]],float)
   r=sampled_surface_distance(a,b); self.assertAlmostEqual(r['first_to_second']['maximum'],0); self.assertAlmostEqual(r['second_to_first']['maximum'],0)

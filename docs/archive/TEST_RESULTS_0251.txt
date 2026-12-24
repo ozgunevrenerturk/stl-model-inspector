@@ -1,0 +1,1 @@
+0.25.1 local Linux verification: STL format tests 8 passed; operation panel tests 2 passed (real Tk widgets, mocked operation dispatch). CLI tetrahedron smoke, Python compile and shell syntax checked. Full suite not rerun. Prior TEST_RESULTS.txt belongs to 0.25.0. macOS and physical printing not verified.

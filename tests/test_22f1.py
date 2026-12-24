@@ -1,5 +1,4 @@
 import unittest
-import numpy as np
 from stl_model_inspector.core import inspect
 from stl_model_inspector.optimize import triangles
 from stl_model_inspector.printprep import supports

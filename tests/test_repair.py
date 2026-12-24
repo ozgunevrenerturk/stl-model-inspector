@@ -1,7 +1,7 @@
 import unittest,tempfile
 from pathlib import Path
 import numpy as np
-from stl_model_inspector import load_stl,inspect
+from stl_model_inspector import load_stl
 from stl_model_inspector.repair import repair,export_stl
 class RepairTests(unittest.TestCase):
  def setUp(self): self.t=load_stl(Path(__file__).resolve().parents[1]/'datasets/tetrahedron.stl')

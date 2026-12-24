@@ -1,6 +1,5 @@
 import unittest,tempfile
 from pathlib import Path
-import numpy as np
 try: import vtk
 except ImportError: vtk=None
 from stl_model_inspector.optimize import triangles

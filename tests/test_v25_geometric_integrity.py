@@ -100,7 +100,7 @@ class V25GeometricIntegrity(unittest.TestCase):
         self.assertEqual(len(candidate), 8)
 
     @unittest.skipIf(vtk is None, "VTK unavailable")
-    def test_unknown_final_collision_status_blocks_support_export(self):
+    def test_unknown_collision_status_blocks_support_export(self):
         sphere = vtk.vtkSphereSource()
         sphere.SetRadius(2.0)
         sphere.SetThetaResolution(16)
@@ -108,10 +108,10 @@ class V25GeometricIntegrity(unittest.TestCase):
         sphere.Update()
         model = triangles(sphere.GetOutput())
         with patch(
-            "stl_model_inspector.support_checks.solid_collision",
-            return_value={"status": "unknown-topology", "pairs": 0},
+            "stl_model_inspector.support_checks.surface_collision",
+            return_value={"status": "unknown-budget", "pairs": 0},
         ):
-            with self.assertRaisesRegex(ValueError, "unknown-topology"):
+            with self.assertRaisesRegex(ValueError, "No support column fits"):
                 supports(model, radius=0.01, gap=0.02, max_columns=1, candidate_budget=128)
 
 

@@ -4,6 +4,7 @@ import os
 import struct
 import tempfile
 import numpy as np
+from ._files import publish_new
 from .core import inspect, MAX_FACES
 
 
@@ -109,7 +110,47 @@ def _orient_disjoint_closed_components(vertices, faces, tolerance):
     }
 
 
-def repair(triangles, tolerance=1e-5, *, fill_holes=True, max_hole_edges=64):
+def _boundary_loops(vertices, faces, edges):
+    """Trace each hole rim as a vertex loop; return loops and unusable edge runs.
+
+    Holes that touch at a single vertex share it. There the rim continues along
+    the sharpest turn towards the hole, which keeps neighbouring holes apart.
+    """
+    rim=[(i,a,b) for owners in edges.values() if len(owners)==1 for i,a,b in owners]
+    outgoing={}; incoming={}
+    for k,(_,a,b) in enumerate(rim): outgoing.setdefault(a,[]).append(k); incoming.setdefault(b,[]).append(k)
+    following={}
+    for v,arrivals in incoming.items():
+        free=list(outgoing.get(v,[]))
+        if len(free)!=len(arrivals): continue
+        if len(free)==1: following[arrivals[0]]=free[0]; continue
+        turns=[]
+        for k in arrivals:
+            i,a,b=rim[k]; corner=vertices[faces[i]]; normal=np.cross(corner[1]-corner[0],corner[2]-corner[0]); normal/=max(np.linalg.norm(normal),1e-300)
+            d=vertices[b]-vertices[a]
+            for m in free:
+                e=vertices[rim[m][2]]-vertices[v]
+                turns.append((float(np.arctan2(normal@np.cross(d,e),d@e)),k,m))
+        left=set(free)
+        for _,k,m in sorted(turns):
+            if k not in following and m in left: following[k]=m; left.remove(m)
+    loops=[]; rejected=0; seen=set()
+    for start in range(len(rim)):
+        if start in seen: continue
+        path=[]; k=start
+        while k is not None and k not in seen: seen.add(k); path.append(rim[k][1]); k=following.get(k)
+        if k!=start: rejected+=1; continue
+        # A rim that still passes one vertex twice is split into simple loops.
+        stack=[]
+        for v in path:
+            if v in stack:
+                at=stack.index(v); loops.append(stack[at:]); del stack[at:]
+            stack.append(v)
+        if stack: loops.append(stack)
+    return loops,rejected
+
+
+def repair(triangles, tolerance=1e-5, *, fill_holes=True, max_hole_edges=64, curved=False):
     t=np.asarray(triangles,dtype=float)
     before=inspect(t,tolerance)
     removed=set(sum((before['issues'][k] for k in ('invalid_faces','degenerate_faces','duplicate_faces')),[]))
@@ -147,21 +188,14 @@ def repair(triangles, tolerance=1e-5, *, fill_holes=True, max_hole_edges=64):
     # Fill only simple, isolated, planar directed boundary loops.
     filled=0; triangular=0; rejected=0
     if fill_holes and max_hole_edges>=3:
-        from .holefill import triangulate_loop
-        boundary=[(a,b) for owners in edges().values() if len(owners)==1 for _,a,b in owners]
-        outgoing={}; incoming={}
-        for a,b in boundary: outgoing.setdefault(a,[]).append(b); incoming.setdefault(b,[]).append(a)
-        added=[]; seen=set()
-        for start in outgoing:
-            if start in seen: continue
-            loop=[]; local=set(); a=start
-            while a not in local and a not in seen and len(outgoing.get(a,[]))==1 and len(incoming.get(a,[]))==1:
-                loop.append(a); local.add(a); a=outgoing[a][0]
-            seen.update(local)
-            if a!=start or not 3<=len(loop)<=max_hole_edges:
-                rejected+=1; continue
-            cap=triangulate_loop(vertices,loop[::-1],tolerance)
+        from .holefill import triangulate_curved, triangulate_loop
+        added=[]; known=edges(); taken=set(known)
+        loops,rejected=_boundary_loops(vertices,faces,known)
+        for loop in loops:
+            cap=triangulate_loop(vertices,loop[::-1],tolerance) if 3<=len(loop)<=max_hole_edges else None
+            if cap is None and curved and 3<=len(loop)<=max_hole_edges: cap=triangulate_curved(vertices,loop[::-1],taken)
             if cap is None: rejected+=1; continue
+            taken.update(tuple(sorted((int(f[k]),int(f[(k+1)%3])))) for f in cap for k in range(3))
             added.extend(cap); filled+=1; triangular+=len(loop)==3
         if added: faces=np.concatenate((faces,np.asarray(added)))
     candidate=vertices[faces]
@@ -296,9 +330,7 @@ def export_stl(path, triangles, *, max_relative_area_loss=0.25):
             stream.write(data.tobytes())
             stream.flush()
             os.fsync(stream.fileno())
-        # A hard-link is atomic and, unlike os.replace(), will not overwrite an
-        # existing destination. Temporary content lives on the same filesystem.
-        os.link(temporary_name, target)
+        publish_new(temporary_name, target)
     finally:
         try:
             os.unlink(temporary_name)

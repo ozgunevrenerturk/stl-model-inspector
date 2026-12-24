@@ -18,7 +18,7 @@ def open_split(app, source):
         ttk.Label(host,text=label).pack(anchor='w'); ttk.Combobox(host,textvariable=var,values=values,state='readonly').pack(fill='x')
     ttk.Label(host,text='Plane position (%)').pack(anchor='w'); ttk.Entry(host,textvariable=pos).pack(fill='x')
     ttk.Label(host,text='XYZ dimensions / scale factors / connector radius, depth, clearance').pack(anchor='w'); ttk.Entry(host,textvariable=xyz).pack(fill='x')
-    ttk.Label(host,text='Connectors: central circular feature, approximate voxel geometry. Enter radius, depth, clearance in XYZ field. Physical fit unverified.',wraplength=245).pack(fill='x')
+    ttk.Label(host,text='Connectors: placed at the centre of the cut, or at the widest solid spot if the centre is hollow. Approximate voxel geometry. Enter radius, depth, clearance in XYZ field. Physical fit unverified.',wraplength=245).pack(fill='x')
     ttk.Label(host,textvariable=status,wraplength=245).pack(fill='x',pady=8)
     def run():
         if app.future or app.preview_future or getattr(app,'support_panel',None): return
@@ -41,13 +41,13 @@ def open_split(app, source):
             export_parts(target,parts); return len(parts)
         app.preview_future=app.pool.submit(work); button.configure(state='disabled'); app.list.configure(state='disabled')
         for b in app.buttons:b.configure(state='disabled')
-        app.progress.start(12); status.set('Processing…')
+        app.progress.start_busy(); status.set('Processing…')
         def poll():
             if not app.preview_future.done(): app.root.after(100,poll); return
             try: status.set(f'{app.preview_future.result()} STL files saved in {target}')
             except Exception as e: status.set(str(e))
             finally:
-                app.preview_future=None; app.progress.stop(); button.configure(state='normal'); app.list.configure(state='readonly')
+                app.preview_future=None; app.idle_progress(); button.configure(state='normal'); app.list.configure(state='readonly')
                 for b in app.buttons:b.configure(state='normal')
         app.root.after(100,poll)
     button=ttk.Button(host,text='Generate numbered STL files',command=run); button.pack(fill='x')

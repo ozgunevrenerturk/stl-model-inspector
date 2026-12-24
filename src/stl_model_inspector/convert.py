@@ -34,9 +34,11 @@ def write_mesh(path,t):
     if p.suffix.lower() not in ('.obj','.ply'): raise ValueError('Unsupported output format')
     v,f=np.unique(t.reshape(-1,3),axis=0,return_inverse=True); f=f.reshape(-1,3)
     import tempfile,os
-    with tempfile.NamedTemporaryFile(mode='w',dir=p.parent,delete=False) as out:
-        tmp=out.name
-        try:
+    from ._files import publish_new
+    fd,tmp=tempfile.mkstemp(dir=p.parent)
+    try:
+        # Close before publishing: Windows cannot link or delete an open file.
+        with os.fdopen(fd,'w',encoding='ascii',newline='\n') as out:
             if p.suffix.lower()=='.obj':
                 for x in v: out.write('v %.17g %.17g %.17g\n'%tuple(x))
                 for x in f: out.write('f %d %d %d\n'%tuple(x+1))
@@ -44,8 +46,9 @@ def write_mesh(path,t):
                 out.write(f'ply\nformat ascii 1.0\nelement vertex {len(v)}\nproperty double x\nproperty double y\nproperty double z\nelement face {len(f)}\nproperty list uchar int vertex_indices\nend_header\n')
                 for x in v: out.write('%.17g %.17g %.17g\n'%tuple(x))
                 for x in f: out.write('3 %d %d %d\n'%tuple(x))
-            out.flush(); os.fsync(out.fileno()); os.link(tmp,p)
-        finally: os.unlink(tmp)
+            out.flush(); os.fsync(out.fileno())
+        publish_new(tmp,p)
+    finally: os.unlink(tmp)
 
 def merge(meshes):
     """Concatenate disjoint meshes; not a Boolean union."""

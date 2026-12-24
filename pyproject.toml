@@ -1,12 +1,13 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-license = "MIT"
 name = "stl-model-inspector"
-version = "0.34.0"
-description = "Local STL mesh inspection, conservative repair candidates, and bounded print-preparation diagnostics"
+version = "0.38.1"
+license = "MIT"
+license-files = ["LICENSE"]
+description = "Turn a broken STL into a repaired, oriented and supported 3MF, locally"
 readme = "README.md"
 requires-python = ">=3.10"
 keywords = ["stl", "mesh", "3d-printing", "geometry", "inspection"]
@@ -28,18 +29,23 @@ dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
 desktop = ["vtk>=9.4,<10", "Pillow>=10", "shapely>=2.1,<3", "fonttools>=4.50,<5"]
-dev = ["pytest>=7", "ruff>=0.6"]
+dev = ["pytest>=7", "ruff>=0.6", "matplotlib"]
 
 [project.urls]
 Homepage = "https://ozgunevrenerturk.com/"
+Repository = "https://github.com/ozgunevrenerturk/stl-model-inspector"
 
 [project.scripts]
 stl-inspect = "stl_model_inspector.cli:main"
+stl-ready = "stl_model_inspector.ready:main"
 stl-inspector-gui = "stl_model_inspector.gui:main"
 stl-community = "stl_model_inspector.community_library:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+stl_model_inspector = ["icons/*.png"]
 
 [tool.ruff]
 line-length = 100
@@ -47,4 +53,7 @@ target-version = "py310"
 exclude = ["docs/DEVELOPMENT_HISTORY.md"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F"]
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/stl_model_inspector/__init__.py" = ["F401"]

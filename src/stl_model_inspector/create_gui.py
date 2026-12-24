@@ -47,7 +47,7 @@ def open_create(app):
             else:
                 q=create_mesh(image_grid(path,res),'relief' if m=='stamp relief' else m,*params)
             export_stl(target,q); return len(q)
-        app.preview_future=app.pool.submit(work); button.configure(state='disabled'); app.list.configure(state='disabled'); app.progress.start(12)
+        app.preview_future=app.pool.submit(work); button.configure(state='disabled'); app.list.configure(state='disabled'); app.progress.start_busy()
         for b in app.buttons:b.configure(state='disabled')
         status.set('Generating…')
         def poll():
@@ -55,7 +55,7 @@ def open_create(app):
             try: status.set(f'Saved {app.preview_future.result()} triangles: {target}')
             except Exception as e: status.set(str(e))
             finally:
-                app.preview_future=None; app.progress.stop(); button.configure(state='normal'); app.list.configure(state='readonly')
+                app.preview_future=None; app.idle_progress(); button.configure(state='normal'); app.list.configure(state='readonly')
                 for b in app.buttons:b.configure(state='normal')
         app.root.after(100,poll)
     button=ttk.Button(host,text='Generate STL',command=run); button.pack(fill='x')

@@ -1,5 +1,4 @@
 import unittest
-import numpy as np
 from stl_model_inspector.optimize import transform,triangles
 try: import vtk
 except ImportError: vtk=None

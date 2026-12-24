@@ -5,6 +5,10 @@ from stl_model_inspector.shape_create import mask_shape,svg_shape,extrude,text_s
 from stl_model_inspector.split import validate
 from stl_model_inspector.repair import export_stl
 from stl_model_inspector.core import load_stl
+try:
+    import PIL, shapely, matplotlib  # noqa: F401
+except ImportError: shapely=None
+@unittest.skipIf(shapely is None,"desktop extra required")
 class Create28(unittest.TestCase):
     def test_rectangle(self):
         q=extrude(mask_shape(np.ones((2,4))),20,3)

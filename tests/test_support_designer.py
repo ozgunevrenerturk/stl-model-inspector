@@ -1,5 +1,4 @@
 import unittest
-import numpy as np
 from stl_model_inspector.support_designer import design
 class DesignerTests(unittest.TestCase):
  def test_profiles(self):

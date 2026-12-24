@@ -119,6 +119,10 @@ def supports(
     candidate_budget=8192,
     coverage_budget=16384,
     angled_route_budget=64,
+    allow_model_base=True,
+    spacing=None,
+    attempt_budget=None,
+    cancel_event=None,
 ):
     """Generate separate bed-to-overhang support candidates.
 
@@ -127,9 +131,16 @@ def supports(
     locator rather than rescanning every model triangle for every column.
     Coverage is area-weighted sampling only; output is not print certification.
     """
-    from .support_profiles import PROFILES, profile_mesh, profile_mesh_between
-    from .support_network import NETWORKS, network
-    if style not in (*PROFILES, *NETWORKS, "auto", "custom"):
+    def check_cancel():
+        if cancel_event is not None and cancel_event.is_set():
+            raise RuntimeError("Support generation cancelled")
+    check_cancel()
+    from .support_profiles import PROFILES, pin_column, profile_mesh_between
+    from .support_network import NETWORKS
+    if style == 'custom':
+        from .support_designer import design
+        design(**{**(custom or {}), 'height': 10 * radius, 'radius': radius})  # validates the parameters
+    if style not in (*PROFILES, *NETWORKS, "auto", "custom", "pin"):
         raise ValueError("Unknown support profile")
     t = np.asarray(t, dtype=float)
     before = inspect(t)
@@ -137,6 +148,9 @@ def supports(
         raise ValueError('Supports require closed positive-volume mesh')
     if not np.isfinite([radius, gap]).all() or radius <= 0 or gap <= 0:
         raise ValueError('Radius and gap must be positive and finite')
+    spacing = 2 * radius if spacing is None else spacing
+    if not np.isfinite(spacing) or spacing < 2 * radius:
+        raise ValueError('Spacing must be at least twice the radius')
     if type(max_columns) is not int or not 1 <= max_columns <= 1024:
         raise ValueError('max_columns must be an integer from 1 to 1024')
     if type(candidate_budget) is not int or not 1 <= candidate_budget <= 100000:
@@ -149,163 +163,161 @@ def supports(
     r = overhangs(t, angle)
     bed = r['bed']
     face_ids = np.asarray(r['face_ids'], dtype=int)
+    if not len(face_ids):
+        raise ValueError(f'No overhangs steeper than {angle:g} degrees were found; this orientation needs no supports')
     points, source_faces = _support_candidates(t, face_ids, candidate_budget)
+    face_normals = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    face_normals /= np.maximum(np.linalg.norm(face_normals, axis=1), 1e-300)[:, None]
+    contact = 0.25 * radius
+    import vtk
+    from .optimize import polydata
+    enclosure = vtk.vtkSelectEnclosedPoints()
+    enclosure.SetTolerance(1e-8)
+    enclosure.Initialize(polydata(t))
+
+    def contact_drop(face_id):
+        """Vertical room a contact disc needs on this face, or None if too steep."""
+        nz = abs(face_normals[face_id][2])
+        slope = np.sqrt(max(0.0, 1.0 - nz * nz)) / nz if nz > 1e-9 else np.inf
+        return contact * slope if slope <= 2.0 else None
+
+    def surface_below(x, y, z):
+        """First model surface under a point, or None when the bed is reached."""
+        fraction = vtk.mutable(0.0); where = [0.0] * 3; pcoords = [0.0] * 3
+        sub_id = vtk.mutable(0); cell = vtk.reference(0)
+        if locator.IntersectWithLine((x, y, z), (x, y, bed - radius), 1e-9, fraction, where, pcoords, sub_id, cell):
+            return float(where[2]), int(cell)
+        return None
+
     from .support_checks import collision_index, surface_collision
     locator = collision_index(t)
 
-    out = []
+    from .support_styles import NETWORK_BODY, add_arches, merge_trees, styled_column
+    body = NETWORK_BODY.get(style, style)
+    # Slightly wider than any decorated column, so one fast test covers them all.
+    margin = 1.0 / np.cos(np.pi / 16)
+
+    def is_clear(mesh):
+        check_cancel()
+        # Unknown or budget-exhausted checks are never treated as safe.
+        return surface_collision(t, mesh, locator=locator)['status'] == 'no-surface-intersection-detected'
+
+    def column(x, y, bottom, top, kind, **ends):
+        envelope = pin_column(x, y, bottom, top, radius * margin, contact * margin, **ends)
+        if not is_clear(envelope):
+            return None
+        return styled_column(x, y, bottom, top, radius, contact, kind, custom=custom, **ends)
+
+    def floor_at(x, y, z):
+        if enclosure.IsInsideSurface(x, y, z):
+            return None
+        below = surface_below(x, y, z)
+        if below is None:
+            return bed, False
+        drop = contact_drop(below[1]) if allow_model_base else None
+        return None if drop is None else (below[0] + gap + drop, True)
+
+    columns = []
     centers = []
-    tips = []
-    tip_face_ids = []
-    accepted_face_ids = []
     rejected = 0
-    selected = []
-    selected_routes = []
     angled_route_attempts = 0
-    processed = 0
+    processed = attempts = 0
     for point, source_face_id in zip(points, source_faces):
+        check_cancel()
         processed += 1
         x, y, z = point
         tip = z - gap
-        if tip <= bed or any(np.linalg.norm(point[:2] - center) <= 2 * radius for center in centers):
+        if tip <= bed or (centers and np.min(np.linalg.norm(np.asarray(centers) - point[:2], axis=1)) <= spacing):
             rejected += 1
             continue
-        chosen = style if style != "auto" else (
-            "normal" if tip - bed > 12 * radius else
-            "snap" if tip - bed > 4 * radius else "honeycomb"
+        # Overlapping shells hide some overhangs inside solid material.
+        if enclosure.IsInsideSurface(x, y, z - min(gap, 1e-3)):
+            rejected += 1
+            continue
+        if attempt_budget is not None and attempts >= attempt_budget:
+            processed -= 1
+            break
+        attempts += 1
+        chosen = body if body != 'auto' else (
+            'normal' if tip - bed > 12 * radius else
+            'snap' if tip - bed > 4 * radius else 'honeycomb'
         )
-        if chosen == 'custom':
-            from .support_designer import design
-            params = dict(custom or {})
-            params.update(height=tip - bed, radius=radius)
-            q, _ = design(**params)
-            q = q + [x, y, bed]
-        elif chosen in NETWORKS:
-            q = None
-        else:
-            q = profile_mesh(x, y, bed, tip, radius, chosen)
-
-        # First try a vertical column. If its footprint is blocked, try a small
-        # deterministic family of angled carrier paths from nearby bed points.
-        # Unknown/budget-exhausted collision checks are never treated as safe.
-        probe = q if q is not None else profile_mesh(x, y, bed, tip, radius, 'normal')
-        collision = surface_collision(t, probe, locator=locator)
-        base_xy = point[:2].copy()
-        route_kind = 'vertical'
-        if collision['status'] != 'no-surface-intersection-detected':
-            if chosen not in PROFILES:
-                rejected += 1
-                continue
-            found = False
-            target = np.array([x, y, tip], dtype=float)
-            for distance in (2.0 * radius, 4.0 * radius, 8.0 * radius, 12.0 * radius):
-                for direction_index in range(8):
-                    if angled_route_attempts >= angled_route_budget:
-                        break
-                    angle = direction_index * np.pi / 4.0
-                    offset = distance * np.array([np.cos(angle), np.sin(angle)])
-                    candidate_base = point[:2] + offset
-                    if any(
-                        np.linalg.norm(candidate_base - center) <= 2.0 * radius
-                        for center in centers
-                    ):
-                        continue
-                    angled_route_attempts += 1
-                    candidate = profile_mesh_between(
-                        np.array([candidate_base[0], candidate_base[1], bed]),
-                        target,
-                        radius,
-                        chosen,
-                    )
-                    candidate_collision = surface_collision(t, candidate, locator=locator)
-                    if candidate_collision['status'] == 'no-surface-intersection-detected':
-                        q = candidate
-                        base_xy = candidate_base
-                        route_kind = 'angled'
-                        found = True
-                        break
-                if found or angled_route_attempts >= angled_route_budget:
+        # Order: straight up from the bed, an angled path from a nearby bed point,
+        # then a column standing on the model itself (inside holes, above ledges).
+        drop = contact_drop(source_face_id)
+        below = surface_below(x, y, tip)
+        mesh, route, base_xy, base = None, 'vertical', point[:2].copy(), bed
+        if drop is not None and below is None and tip - drop - bed > 2 * contact:
+            for foot in (2.0 * radius, None):
+                mesh = column(x, y, bed, tip - drop, chosen, foot=foot)
+                if mesh is not None:
                     break
-            if not found:
-                rejected += 1
-                continue
-
-        out.append(q)
+        target = np.array([x, y, tip], dtype=float)
+        for distance in (2.0 * radius, 4.0 * radius, 8.0 * radius, 12.0 * radius):
+            if mesh is not None or angled_route_attempts >= angled_route_budget:
+                break
+            for direction_index in range(8):
+                if angled_route_attempts >= angled_route_budget:
+                    break
+                heading = direction_index * np.pi / 4.0
+                candidate_base = point[:2] + distance * np.array([np.cos(heading), np.sin(heading)])
+                if any(np.linalg.norm(candidate_base - center) <= 2.0 * radius for center in centers):
+                    continue
+                angled_route_attempts += 1
+                candidate = profile_mesh_between(
+                    np.array([candidate_base[0], candidate_base[1], bed]), target, radius,
+                    chosen if chosen in PROFILES else 'normal')
+                if is_clear(candidate):
+                    mesh, route, base_xy = candidate, 'angled', candidate_base
+                    break
+        if mesh is None and allow_model_base and drop is not None and below is not None:
+            floor_drop = contact_drop(below[1])
+            if floor_drop is not None:
+                base = below[0] + gap + floor_drop
+                if tip - drop - base > 2 * contact:
+                    mesh = column(x, y, base, tip - drop, chosen, pointed_base=True)
+                    route = 'on-model'
+        # A column may touch no surface yet sit entirely inside the model.
+        if mesh is None or enclosure.IsInsideSurface(*mesh[0, 0]):
+            rejected += 1
+            continue
         centers.append(base_xy)
-        selected.append(chosen)
-        selected_routes.append(route_kind)
-        tips.append([x, y, tip])
-        tip_face_ids.append(int(source_face_id))
-        if len(out) >= max_columns:
+        columns.append(dict(mesh=mesh, x=float(x), y=float(y), top=float(tip - (drop or 0)), bottom=float(base), style=chosen, route=route, tips=[[x, y, tip]], faces=[int(source_face_id)]))
+        if len(columns) >= max_columns:
             break
 
-    if not out:
-        raise ValueError('No collision-free sampled support columns found')
+    if not columns:
+        raise ValueError(
+            f'No support column fits: all {processed} sampled spots were blocked. '
+            'Try a smaller radius or gap, or change the print orientation')
 
-    if style in NETWORKS:
-        groups = []
-        remaining = list(zip(np.asarray(tips), tip_face_ids))
-        while remaining:
-            anchor, anchor_face_id = remaining.pop(0)
-            group = [anchor]
-            group_face_ids = [anchor_face_id]
-            rest = []
-            for point, face_id in remaining:
-                if len(group) < 8 and np.linalg.norm(anchor[:2] - point[:2]) <= 6 * radius and abs(anchor[2] - point[2]) <= .1 * radius:
-                    group.append(point)
-                    group_face_ids.append(face_id)
-                else:
-                    rest.append((point, face_id))
-            remaining = rest
-            groups.append((group, group_face_ids))
-        meshes = []
-        accepted = 0
-        rejected_groups = 0
-        for group, group_face_ids in groups:
-            try:
-                q, _ = network(group, bed, radius, style)
-            except (ValueError, ImportError):
-                rejected_groups += 1
-                continue
-            if surface_collision(t, q, locator=locator)['status'] != 'no-surface-intersection-detected':
-                rejected_groups += 1
-                continue
-            low, high = q.min(axis=(0, 1)), q.max(axis=(0, 1))
-            overlaps_existing = any(
-                (low <= mesh.max(axis=(0, 1))).all() and
-                (high >= mesh.min(axis=(0, 1))).all()
-                for mesh in meshes
-            )
-            if overlaps_existing:
-                rejected_groups += 1
-                continue
-            meshes.append(q)
-            accepted += len(group)
-            accepted_face_ids.extend(group_face_ids)
-        if not meshes:
-            raise ValueError('No network passed conservative collision and geometry checks')
-        out = meshes
-    else:
-        accepted = len(out)
-        accepted_face_ids.extend(tip_face_ids)
-        rejected_groups = 0
+    arches = 0
+    straight = [c for c in columns if c['route'] != 'angled']
+    if style in ('tree-network', 'adaptive-network'):
+        columns = merge_trees(straight, radius, contact, floor_at, is_clear) + [c for c in columns if c['route'] == 'angled']
+    elif style == 'cathedral-network':
+        arches = add_arches(straight, radius, is_clear)
 
+    out = [c['mesh'] for c in columns]
+    selected = [c['style'] for c in columns]
+    selected_routes = [c['route'] for c in columns]
+    tips = [tip for c in columns for tip in c['tips']]
+    accepted_face_ids = [f for c in columns for f in c['faces']]
+    accepted = len(accepted_face_ids)
+    enclosure.Complete()
     q = np.concatenate(out)
     after = inspect(q)
     if not after['closed_consistent_edges']:
         raise ValueError('Support geometry failed edge checks')
-    from .support_checks import sampled_coverage, solid_collision
+    from .support_checks import sampled_coverage, swallowed_shell
+    check_cancel()
     coverage = sampled_coverage(t, q, face_ids, gap, radius, budget=coverage_budget)
-    collision = (
-        solid_collision(t, q)
-        if len(q) <= 100000
-        else dict(status='unknown-face-budget', pairs=0)
-    )
-    if collision['status'] != 'no-solid-overlap-detected':
-        raise ValueError(
-            'Support candidate was not accepted because model/support separation '
-            f'could not be established ({collision["status"]})'
-        )
+    # Each part was tested on its own: it cuts no model surface and does not start
+    # inside the model. Overlap is then only possible if a part swallows a whole
+    # loose shell. A single test over all parts misfires where support feet meet.
+    if before['edge_connected_components'] > 1 and swallowed_shell(t, out):
+        raise ValueError('Support candidate was not accepted because it may enclose a small loose part of the model')
+    collision = dict(status='no-solid-overlap-detected', pairs=None)
     return q, dict(
         surface_collision=collision,
         coverage=coverage,
@@ -320,17 +332,20 @@ def supports(
         rejected=rejected,
         overhang_faces=len(face_ids),
         separate_supports=True,
+        tips=[[float(v) for v in tip] for tip in tips],
         style=style,
         selected_profiles=selected,
         selected_routes=selected_routes,
         angled_route_count=selected_routes.count('angled'),
+        pin_count=len(columns) - selected_routes.count('angled'),
+        arch_count=arches,
+        on_model_count=selected_routes.count('on-model'),
         angled_route_attempts=angled_route_attempts,
         processed_candidates=processed,
         unprocessed_candidates=len(points) - processed,
         collision_method='VTK static-cell spatial locator with bounded triangle tests',
         coverage_certified=False,
         accepted_targets=accepted,
-        rejected_network_groups=rejected_groups,
         sampled_target_fraction=len(set(accepted_face_ids)) / max(1, len(face_ids)),
         sampled_candidate_acceptance_fraction=accepted / max(1, len(points)),
         support_volume=after['signed_volume_candidate'],

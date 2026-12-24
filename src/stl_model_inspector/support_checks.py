@@ -216,7 +216,7 @@ def sampled_coverage(model, support, ids, gap, radius, budget=16384):
     }
 
 
-def solid_collision(model, support, budget=200000):
+def solid_collision(model, support, budget=200000, *, surface_result=None):
     """Surface check followed by bidirectional containment for closed meshes.
 
     VTK numerical predicates are not certified exact solid booleans. Any
@@ -227,7 +227,9 @@ def solid_collision(model, support, budget=200000):
     from .core import inspect
     from .optimize import polydata
 
-    result = surface_collision(model, support, budget)
+    # Callers that already tested every support part may pass that result, so a
+    # dense model does not exhaust one pair budget shared by all parts.
+    result = surface_result if surface_result is not None else surface_collision(model, support, budget)
     if result["status"] != "no-surface-intersection-detected":
         return result
     for mesh in (model, support):
@@ -254,3 +256,26 @@ def solid_collision(model, support, budget=200000):
         if vtk_to_numpy(flags).any():
             return dict(result, status="containment")
     return dict(result, status="no-solid-overlap-detected")
+
+
+def swallowed_shell(model, parts):
+    """True if the bounds of any separate model shell fit inside one part's bounds."""
+    import vtk
+    from vtk.util.numpy_support import vtk_to_numpy
+    from .optimize import polydata
+
+    clean = vtk.vtkCleanPolyData()
+    clean.SetInputData(polydata(model))
+    regions = vtk.vtkPolyDataConnectivityFilter()
+    regions.SetInputConnection(clean.GetOutputPort())
+    regions.SetExtractionModeToAllRegions()
+    regions.ColorRegionsOn()
+    regions.Update()
+    mesh = regions.GetOutput()
+    points = vtk_to_numpy(mesh.GetPoints().GetData())
+    label = vtk_to_numpy(mesh.GetPointData().GetArray('RegionId')).astype(int)
+    order = np.argsort(label, kind='stable')
+    starts = np.flatnonzero(np.r_[True, np.diff(label[order]) > 0])
+    low = np.minimum.reduceat(points[order], starts)
+    high = np.maximum.reduceat(points[order], starts)
+    return any(((low >= part.min(axis=(0, 1))) & (high <= part.max(axis=(0, 1)))).all(axis=1).any() for part in parts)

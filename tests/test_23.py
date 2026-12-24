@@ -1,4 +1,4 @@
-import tempfile, unittest, json
+import tempfile, unittest
 from pathlib import Path
 from stl_model_inspector.community_library import catalog
 from stl_model_inspector.community import load_profile,save_profile

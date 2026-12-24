@@ -1,5 +1,4 @@
 import unittest
-import numpy as np
 from stl_model_inspector.support_network import network,NETWORKS
 from stl_model_inspector.optimize import transform,triangles
 from stl_model_inspector.printprep import supports

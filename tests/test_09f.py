@@ -12,6 +12,6 @@ class Geometry09f(unittest.TestCase):
  def test_invalid_tolerance(self):
   with self.assertRaises(ValueError): section_segments(np.zeros((1,3,3)),2,0,float('nan'))
  def test_distance(self):
-  try: import vtkmodules
+  try: import vtkmodules  # noqa: F401
   except ImportError: self.skipTest('VTK unavailable')
   a=np.array([[[0,0,0],[2,0,0],[0,2,0]]],float); r=sampled_surface_distance(a,a+[0,0,3])['first_to_second']; self.assertAlmostEqual(r['p95'],3); self.assertAlmostEqual(r['worst_sample']['distance'],3); self.assertEqual(r['face_coverage'],1)

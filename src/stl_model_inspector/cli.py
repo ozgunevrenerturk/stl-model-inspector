@@ -14,9 +14,12 @@ def main():
     p.add_argument('--fail-on-degenerate',action='store_true')
     p.add_argument('--require-check',action='append',default=[],choices=['self_intersections','wall_thickness','vertex_manifoldness','component_orientation','physical_printability'])
     p.add_argument('--max-faces',type=int)
+    p.add_argument('--summary',action='store_true',help='short readable result instead of JSON')
+    p.add_argument('--report',metavar='FILE',help='also write a .html, .json or .csv report')
     a=p.parse_args()
     policy=bool(a.require_watertight or a.fail_on_non_manifold or a.fail_on_degenerate or a.require_check or a.max_faces is not None)
     if policy and (a.compare or a.section): p.error('validation policies require inspection mode')
+    if (a.summary or a.report) and (a.compare or a.section): p.error('--summary and --report require inspection mode')
     if a.max_faces is not None and a.max_faces<1: p.error('max-faces must be positive')
     try:
         if a.section:
@@ -37,7 +40,14 @@ def main():
             for r in result:
                 errors=failures(r,watertight=a.require_watertight,non_manifold=a.fail_on_non_manifold,degenerate=a.fail_on_degenerate,required=a.require_check,max_faces=a.max_faces)
                 r['validation']={'passed':not errors,'failures':errors}; failed |= bool(errors)
-        print(json.dumps(result,indent=2,allow_nan=False)); return 1 if failed else 0
+        if a.report:
+            from .reporting import export_reports
+            export_reports(a.report,result)
+        if a.summary:
+            from .reporting import summary_text
+            print('\n'.join(summary_text(r) for r in result))
+        else: print(json.dumps(result,indent=2,allow_nan=False))
+        return 1 if failed else 0
     except (ValueError,OSError) as e:
         print(str(e),file=sys.stderr); return 2
 

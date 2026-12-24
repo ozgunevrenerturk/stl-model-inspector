@@ -3,7 +3,7 @@ import struct
 from pathlib import Path
 import os
 import numpy as np
-from .geometry import intersection_candidates, sampled_thickness, section_segments, accelerated_inward_distance
+from .geometry import intersection_candidates, sampled_thickness, accelerated_inward_distance
 from .advanced import topology, triangle_set_comparison
 
 MAX_FACES = int(os.environ.get("STL_INSPECTOR_MAX_FACES", "2000000"))
@@ -21,10 +21,11 @@ def _load_ascii_stl(data):
     contain multiple complete solid blocks. Names on SOLID/ENDSOLID records
     are metadata and are intentionally not interpreted.
     """
-    try:
-        text = data.decode("ascii")
-    except UnicodeDecodeError as exc:
-        raise ValueError("Input is neither a valid binary STL nor ASCII STL") from exc
+    # Only SOLID names may contain non-ASCII text (for example "Parça"). They are
+    # metadata, so unknown encodings are tolerated; the grammar stays strict.
+    text = data.decode("utf-8-sig", errors="replace")
+    if "\0" in text:
+        raise ValueError("Input is neither a valid binary STL nor ASCII STL")
 
     lines = [
         (number, line.strip().split())
@@ -152,7 +153,7 @@ def load_stl(path):
     with path.open("rb") as stream:
         header = stream.read(84)
 
-    starts_solid = header[:5].lower() == b"solid"
+    starts_solid = header.removeprefix(b"\xef\xbb\xbf").lstrip()[:5].lower() == b"solid"
     binary_count = None
     expected_size = None
     if len(header) >= 84:
@@ -171,7 +172,7 @@ def load_stl(path):
         except ValueError as exc:
             ascii_error = exc
 
-        header_is_text = all(byte in (9, 10, 13) or 32 <= byte <= 126 for byte in header)
+        header_is_text = all(byte in (9, 10, 13) or (byte >= 32 and byte != 127) for byte in header)
         binary_header = (
             len(header) >= 84
             and binary_count is not None

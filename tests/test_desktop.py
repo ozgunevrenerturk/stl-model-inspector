@@ -1,4 +1,4 @@
-import unittest,tempfile,json,csv
+import unittest,tempfile,json
 from pathlib import Path
 import numpy as np
 try:
